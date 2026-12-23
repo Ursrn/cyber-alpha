@@ -201,6 +201,7 @@ html,body{width:100%;height:100%}body{display:block}
 // [v101] FREE PLAY MENU リモデル（全ボス・武器切替・武器解放）＋ DEVELOPER MODE に ∅ -PARTS と武器解放。window.WU101 / BOSS101
 // [v102] PAUSE（一時停止・画面を離れたときの自動停止・再開カウント）＋ SAVE CODE（セーブの書き出し・読み込み）。window.PZ102
 // [v103] RECOMPILE;（強化を選んで進むモード。EX OPERATIONS の3つ目。window.RCP）
+// [v106] MYTH BREAKER のスワイプ操作（PANTHEON／リスト型シリーズ共通。縦持ち＝90度回転への対応、1回の弾きで1体、画面全体で操作可。window.SW106）
 // ============================================================================
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),menu=$('menu'),msg=$('msg');
 // 画面サイズ：スマホでは端末の縦横比に合わせて横の描画幅Wだけを広げる（高さ・拡大率は不変）。PCは従来どおり800。
@@ -10513,14 +10514,7 @@ function engage(){const i=V.i;if(V.busy)return;if(!myUnlocked(i)){const p=V.root
  setTimeout(()=>{V.busy=0;scr('weapon')},300)}
 function wire(){const R=mscr.querySelector('.m7');V.root=R;if(!R)return;const st=R.querySelector('#m7st');
  layout();panel(false);
- let sx=0,sy=0,sp0=0,moved=0,hist=[],tapEl=null;
- st.addEventListener('pointerdown',e=>{if(V.busy)return;V.drag=1;moved=0;sx=e.clientX;sy=e.clientY;sp0=V.pos;hist=[[performance.now(),e.clientX]];tapEl=e.target.closest('.cd');st.classList.add('dr');try{st.setPointerCapture(e.pointerId)}catch(x){}kick()});
- st.addEventListener('pointermove',e=>{if(!V.drag)return;const dx=e.clientX-sx;if(Math.abs(dx)>8||Math.abs(e.clientY-sy)>8)moved=1;let p=sp0-dx/stepPx();const mx=GODS.length-1;if(p<0)p=p*.35;if(p>mx)p=mx+(p-mx)*.35;V.pos=p;hist.push([performance.now(),e.clientX]);if(hist.length>6)hist.shift()});
- const end=e=>{if(!V.drag)return;V.drag=0;st.classList.remove('dr');
-  if(!moved&&tapEl){const n=+tapEl.dataset.i;V.pos=sp0;if(n==V.i)engage();else goTo(n);return}
-  let v=0;if(hist.length>1){const a=hist[0],b=hist[hist.length-1],dtt=Math.max(16,b[0]-a[0]);v=(b[1]-a[1])/dtt}// px/ms
-  const fl=-v*180/stepPx();goTo(Math.round(V.pos+Math.max(-3,Math.min(3,fl))))};
- st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
+ SW106(R,st,V,{max:()=>GODS.length-1,step:stepPx,goTo,engage,kick});// v106：スワイプ操作は末尾の v106 ブロック
  st.addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(d)<4)return;const now=performance.now();if(now-(V.wt||0)<140)return;V.wt=now;goTo(V.tgt+(d>0?1:-1))},{passive:false});
  R.querySelector('#m7go').onclick=engage;
  const ro=new ResizeObserver(()=>layout());ro.observe(st);V.ro=ro;}
@@ -11422,14 +11416,7 @@ function engage(){const b=curS().list[V8.i];if(V8.busy)return;
 MBS.engage=engage;
 function wireList(){const R=mscr.querySelector('.m87');V8.root=R;if(!R)return;const st=R.querySelector('#m8st');
  layout();panel(false);wireTabs(R);
- let sx=0,sy=0,sp0=0,moved=0,hist=[],tapEl=null;
- st.addEventListener('pointerdown',e=>{if(V8.busy)return;V8.drag=1;moved=0;sx=e.clientX;sy=e.clientY;sp0=V8.pos;hist=[[performance.now(),e.clientX]];tapEl=e.target.closest('.cd');st.classList.add('dr');try{st.setPointerCapture(e.pointerId)}catch(x){}kick()});
- st.addEventListener('pointermove',e=>{if(!V8.drag)return;const dx=e.clientX-sx;if(Math.abs(dx)>8||Math.abs(e.clientY-sy)>8)moved=1;let p=sp0-dx/stepPx();const mx=curS().list.length-1;if(p<0)p=p*.35;if(p>mx)p=mx+(p-mx)*.35;V8.pos=p;hist.push([performance.now(),e.clientX]);if(hist.length>6)hist.shift()});
- const end=()=>{if(!V8.drag)return;V8.drag=0;st.classList.remove('dr');
-  if(!moved&&tapEl){const n=+tapEl.dataset.i;V8.pos=sp0;if(n==V8.i)engage();else goTo(n);return}
-  let v=0;if(hist.length>1){const a=hist[0],b=hist[hist.length-1],dtt=Math.max(16,b[0]-a[0]);v=(b[1]-a[1])/dtt}
-  const fl=-v*180/stepPx();goTo(Math.round(V8.pos+Math.max(-3,Math.min(3,fl))))};
- st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
+ SW106(R,st,V8,{max:()=>curS().list.length-1,step:stepPx,goTo,engage,kick});// v106：スワイプ操作は末尾の v106 ブロック
  st.addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(d)<4)return;const now=performance.now();if(now-(V8.wt||0)<140)return;V8.wt=now;goTo(V8.tgt+(d>0?1:-1))},{passive:false});
  R.querySelector('#m8go').onclick=engage;R.querySelector('#bkT').onclick=()=>scr('title');
  const ro=new ResizeObserver(()=>layout());ro.observe(st);V8.ro=ro}
@@ -15709,6 +15696,43 @@ window.RCP={C,UP,NODES,get rc(){return RC},names,take,open:openPick,finish,
   <span class="rc"><div>BEST<b>${R.best||0} / ${NODES.length}</b></div><div>CLEAR TIME<b>${R.bestT!=null?fmt(R.bestT):'--:--'}</b></div><div>CLEARS<b>${R.clears||0}</b></div><div>BEST SCORE<b>${R.bestS||0}</b></div></span></button>`}};
 const _sc=scr;scr=function(n){closePick();const r=_sc.apply(this,arguments);xs(()=>{if(n=='ex'){const v=document.querySelector('.vx');if(v)v.classList.add('x3')}if(n=='weapon'&&X.mode=='rc'){const s=mscr.querySelector('.v4 .hd small');if(s)s.textContent='RECOMPILE; // '+NODES.length+' BUILDS'}},'scr');return r};
 }catch(err){console.error('v103',err)}})();
+
+// ===== v106: MYTH BREAKER のスワイプ操作（v77 の PANTHEON 画面と v87 のリスト型シリーズ画面で共通） =====
+// ・縦持ちでは #app が90度回転して表示されるため、指の移動量を画面の向きに直してから使う。
+// ・短く弾くと必ず隣の1体へ。長く動かしたときは指の位置に合わせて止まる（勢いで行き過ぎない）。
+// ・カードの列だけでなく画面全体で操作できる。ボタンの上から始めても、横に動かしたらスワイプ扱いにして誤タップを防ぐ。
+(function(){
+const css=document.createElement('style');css.id='v106css';css.textContent='.m7,.m7 *{touch-action:none}';document.head.appendChild(css);
+const rot=()=>matchMedia('(orientation:portrait) and (pointer:coarse)').matches;
+window.SW106=function(R,st,V,o){
+ let id=null,r=false,x0=0,y0=0,px=0,p0=0,base=0,step=80,t0=0,far=0,card=null,still=false,hist=[],block=0;
+ const X=e=>r?e.clientY:e.clientX,Y=e=>r?-e.clientX:e.clientY,now=()=>performance.now();
+ const stop=()=>{id=null;V.drag=0;st.classList.remove('dr')};
+ V.drag=0;
+ R.addEventListener('pointerdown',e=>{if(V.busy||R.dataset.busy||id!==null||e.button>0)return;
+  id=e.pointerId;r=rot();x0=X(e);y0=Y(e);p0=V.pos;base=V.tgt;step=o.step()||80;t0=now();far=0;hist=[[t0,x0]];
+  still=Math.abs(V.pos-V.tgt)<.15;card=e.target.closest('.st .cd')});
+ R.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;
+  if(e.pointerType=='mouse'&&!e.buttons){if(V.drag)end(e,true);else stop();return}
+  const x=X(e),dx=x-x0,dy=Y(e)-y0;far=Math.max(far,Math.hypot(dx,dy));
+  if(!V.drag){if(Math.abs(dx)<(card?7:14)||Math.abs(dx)<Math.abs(dy)*.7)return;
+   V.drag=1;px=x;st.classList.add('dr');try{R.setPointerCapture(id)}catch(q){}o.kick()}
+  const mx=o.max();let p=p0-(x-px)/step;if(p<0)p*=.35;if(p>mx)p=mx+(p-mx)*.35;V.pos=p;
+  hist.push([now(),x]);while(hist.length>2&&hist[0][0]<now()-90)hist.shift()});
+ function end(e,cancel){if(e.pointerId!==id)return;const x=X(e),drag=V.drag;stop();
+  if(!drag){if(cancel||!card||far>12)return;const n=+card.dataset.i;
+   if(n!=V.i||!still)o.goTo(n);else if(now()-t0<600)o.engage();return}
+  block=now()+350;
+  if(cancel){o.goTo(Math.round(V.pos));return}
+  const d=(x0-x)/step,dir=Math.sign(d),h=hist[0],dt=now()-h[0],v=(h[1]-x)/Math.max(16,dt);// v：px/ms（次へ進む向きが正）
+  if(v*dir<-.25){o.goTo(Math.round(V.pos));return}// 途中で引き返した
+  o.goTo(Math.abs(d)>.25||v*dir>.25?base+dir*Math.max(1,Math.round(Math.abs(d))):base)}
+ R.addEventListener('pointerup',e=>end(e,false));
+ R.addEventListener('pointercancel',e=>end(e,true));
+ R.addEventListener('lostpointercapture',e=>{if(e.target===R)end(e,true)});
+ R.addEventListener('click',e=>{if(now()<block){e.stopPropagation();e.preventDefault()}},true);
+};
+})();
 
 </script><script>
 // iPhone向け：消音スイッチが入っていても鳴るようにし、指を離した時点でも音声を起動する
