@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Cyber;Alpha</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -204,7 +204,8 @@ html,body{width:100%;height:100%}body{display:block}
 // [v106] MYTH BREAKER のスワイプ操作（PANTHEON／リスト型シリーズ共通。縦持ち＝90度回転への対応、1回の弾きで1体、画面全体で操作可。window.SW106）
 // [v107] MYTH BREAKER シリーズ03「UNTERMINATED」（未終端命令）＋ 01「DEADLOCK」（window.DLK107、MBS.dlDebug）。v87 の embl にアイコンを、一覧の文言をシリーズ共通に
 // [v108] DEADLOCK 戦のBGM「MUTEX」（bgm/deadlock.mp3）＋「CIRCULAR WAIT」（bgm/deadlock_x.mp3）。window.DLBGM。v89／v92／v95／v97 の監視に DLBGM の条件を追加
-// [v109] REAPER 鎌リモデル（drawScythe を丸ごと置き換え。色ごとに画像化して使い回し。判定・全長・持ち位置は不変。window.SC109）
+// [v109] 連打・二本指での画面の拡大を防ぐ（最後の <script>。操作ボタンとゲーム画面だけ、ブラウザのタップ処理を止める）
+// [v110] REAPER 鎌リモデル（drawScythe を丸ごと置き換え。色ごとに画像化して使い回し。判定・全長・持ち位置は不変。window.SC110）
 // ============================================================================
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),menu=$('menu'),msg=$('msg');
 // 画面サイズ：スマホでは端末の縦横比に合わせて横の描画幅Wだけを広げる（高さ・拡大率は不変）。PCは従来どおり800。
@@ -16297,13 +16298,13 @@ xs(()=>{const ST=window.BGM_TRACKS;if(!ST)return;
  window.DEADLOCK_TK=idx;
  const _gt=godTrk;godTrk=function(gi){const d=GODS[gi];if(d&&d.id=='deadlock'&&idx.deadlock!=null)return idx.deadlock;return _gt.apply(this,arguments)}},'tracks');
 })();
-// ===== v109: REAPER 鎌リモデル（黒い骨格×紫晶の刃。十字・三日月・茨の柄） =====
+// ===== v110: REAPER 鎌リモデル（黒い骨格×紫晶の刃。十字・三日月・茨の柄） =====
 // 見た目だけの変更。drawScythe を丸ごと置き換える（v24の元描画＋v37＋v82の重ね描きは使わない）。
 // 引数・持ち位置・角度・全長（柄 x=-26 〜 頭 x≒152、刃の張り出し y≒-86）は元と同じ。当たり判定・技・モーションには触れない。
-// 形は色ごとに一度だけ別キャンバスへ描いて使い回す（SC109.cache）。毎フレーム描くのは画像の貼り付けと、刃の脈動・鎖飾りだけ。
+// 形は色ごとに一度だけ別キャンバスへ描いて使い回す（SC110.cache）。毎フレーム描くのは画像の貼り付けと、刃の脈動・鎖飾りだけ。
 (function(){try{
 const OX=44,OY=104,BW=212,BH=184;             // 1枚の画像の原点と大きさ（鎌の座標系）
-const SC=window.SC109={cache:{},on:true,charm:true};
+const SC=window.SC110={cache:{},on:true,charm:true};
 const _old=drawScythe;let err=0;
 const rgb=h=>{h=String(h||'#b060ff').replace('#','');const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]};
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
@@ -16384,16 +16385,34 @@ drawScythe=function(px,py,ang,f,al,c1,c2,sc,dir){
   g.drawImage(sprite(c1,c2,big,gh?'ghost':'full'),-OX,-OY,BW,BH);
   if(!gh){if(SC.charm)charm(ang,f,dir,c1,c2);
    g.globalCompositeOperation='lighter';g.globalAlpha=A*(.28+.22*Math.sin(T*5));g.drawImage(sprite(c1,c2,big,'glow'),-OX,-OY,BW,BH)}
- }catch(e){if(err++<5)console.error('v109',e)}finally{g.restore()}};
+ }catch(e){if(err++<5)console.error('v110',e)}finally{g.restore()}};
 // 初めて振った瞬間に止まらないよう、使う色を先に作っておく
 setTimeout(()=>{try{for(const [a,b,B,ks] of[['#b060ff','#f0e0ff',0,['full','glow']],['#9040e0','#e0c0ff',0,['ghost']],['#b060ff','#e8d0ff',0,['full','ghost','glow']],['#ff5ad0','#ffe0f4',0,['full','ghost','glow']],['#b060ff','#f0e0ff',1,['full','ghost','glow']]])for(const k of ks)sprite(a,b,B,k)}catch(e){}},900);
 // 武器選択・資料集のアイコン（120×50 に収まる向きと大きさ）
 if(window.V83&&V83.ICON)V83.ICON.REAPER=()=>{g.save();g.translate(30,43);g.rotate(-.3);g.scale(.38,.38);drawScythe(0,0,0,1,1,'#b060ff','#f0e0ff',1,1);g.restore()};
-}catch(err){console.error('v109',err)}})();
+}catch(err){console.error('v110',err)}})();
 </script><script>
 // iPhone向け：消音スイッチが入っていても鳴るようにし、指を離した時点でも音声を起動する
 (function(){function wake(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ainit()}catch(e){}}
 ['pointerup','touchend','click'].forEach(n=>addEventListener(n,wake,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof AC!=='undefined'&&AC)AC.resume().catch(()=>{})});})();
+</script><script>
+// ===== v109: 連打・二本指で画面が拡大しないようにする（iPhone の Safari／ホーム画面版が主な対象） =====
+// ・操作ボタンはすべて pointerdown で動くので、touch の既定動作（ダブルタップ拡大・虫めがね・文字選択・click）を止めても操作は変わらない。
+// ・メニューのボタンは click で動くので既定動作は止めず、CSS の touch-action でダブルタップ拡大だけを切る。
+(function(){
+const st=document.createElement('style');st.id='v109css';st.textContent='*{touch-action:manipulation}#c,#ctl,#ctl *{touch-action:none!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}';document.head.appendChild(st);
+const vv=window.visualViewport,zoomed=()=>!!vv&&vv.scale>1.02;
+const own=t=>!!(t&&t.closest&&(t.closest('#ctl')||t.id=='c'));
+const stop=e=>{if(e.cancelable)e.preventDefault()};
+['touchstart','touchend'].forEach(n=>document.addEventListener(n,e=>{if(own(e.target))stop(e)},{capture:true,passive:false}));
+// 二本指：スティック＋ボタンの同時押しを「つまんで拡大」と間違われないようにする（すでに拡大されているときは、戻せるように止めない）
+document.addEventListener('touchmove',e=>{if(own(e.target)||(e.touches.length>1&&!zoomed()))stop(e)},{capture:true,passive:false});
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>{if(!zoomed())stop(e)},{capture:true,passive:false}));
+document.addEventListener('dblclick',stop,{capture:true,passive:false});
+// それでも拡大されたら、表示の設定を入れ直して等倍へ戻す
+const vm=document.querySelector('meta[name=viewport]'),base=vm&&vm.content;let tm=0;
+if(vv&&vm)vv.addEventListener('resize',()=>{if(!zoomed()||tm)return;vm.content=base+', minimum-scale=1';tm=setTimeout(()=>{vm.content=base;tm=0},300)});
+})();
 </script>
 </body></html>
