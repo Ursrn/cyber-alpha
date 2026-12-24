@@ -209,6 +209,7 @@ html,body{width:100%;height:100%}body{display:block}
 // [v111] ∅ -PARTS 05「DODECAHEDRON」（SEALED／UNSEALED／Ω。12枚の面＝12の攻撃と個別の破壊、遠距離攻撃の吸収と特性つき反射、Ωの偽装崩壊、FATAL ERROR。window.DOD111、MBS.doDebug）。v87 の embl にアイコンを追加
 // [v112] DODECAHEDRON 戦のBGM「TWELVE SEALS」（bgm/dodecahedron.mp3）＋「FATAL//ERROR」（bgm/dodecahedron_x.mp3：形態変化・Ω・FATAL ERROR のカウントに同期）。window.DOBGM。v89／v92／v95／v97／v108 の監視に DOBGM の条件を追加
 // [v113] DEVELOPER MODE の鍵（合言葉で開く。端末ごとに記憶、「この端末をロック」で解除。localStorage 'cyberalpha_devkey'）
+// [v114] アップデート情報（ホーム画面の NEWS ボタン。更新後に1回だけ自動表示。更新のたびに NEWS と NEWS_VER を直す。window.NW114、localStorage 'cyberalpha_news'）
 // ============================================================================
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),menu=$('menu'),msg=$('msg');
 // 画面サイズ：スマホでは端末の縦横比に合わせて横の描画幅Wだけを広げる（高さ・拡大率は不変）。PCは従来どおり800。
@@ -17191,6 +17192,58 @@ function lock(){if(DEV.on)devOff();if(window.AKDEV){AKDEV.view='real';AKDEV.samp
 const _db=devBuild;devBuild=function(){_db.apply(this,arguments);const x=document.getElementById('dvX');if(!x)return;const b=document.createElement('button');b.id='dvL';b.textContent='この端末をロック';let a=0;
  b.onclick=()=>{if(!a){a=1;b.className='danger';b.textContent='もう一度押すとロック（DEV DATA は OFF に戻る）';return}lock()};x.parentNode.insertBefore(b,x)};
 }catch(err){console.error('v113',err);window.openDev=function(){}}})();
+
+// ===== v114: アップデート情報（お知らせ）＋ ホーム画面の NEWS ボタン =====
+// ・更新後にはじめてホーム画面を開いたとき、自動で1回だけ表示する。いつでも右上の NEWS から見返せる。未読があるとボタンに NEW が付く。
+// ・ゲームを更新したら：NEWS の先頭に { id:番号, d:'日付', t:'見出し', b:['変わったこと', …] } を足し、NEWS_VER をその番号にする。
+//   遊ぶ人に知らせる必要のない改修は、NEWS に足さず NEWS_VER だけ上げる（tools/publish.sh が、目次の最新番号と NEWS_VER のずれを止める）。
+// ・読んだ番号は localStorage 'cyberalpha_news'（通常セーブとは別。セーブの形式は変更なし）。はじめて遊ぶ人には自動で出さない。
+(function(){try{
+const NEWS_VER=114;
+const NEWS=[
+ {id:114,d:'2026.12.24',t:'アップデート情報を追加',b:['更新があると、ホーム画面でお知らせが自動で開きます','右上の NEWS ボタンから、いつでも見返せます']},
+ {id:112,d:'2026.12.24',t:'新ボス「DODECAHEDRON」',b:['MYTH BREAKER の ∅ -PARTS に5体目が登場','12枚の面がそれぞれ別の攻撃を持つ、3形態のボスです','専用BGM「TWELVE SEALS」「FATAL//ERROR」を追加']},
+ {id:110,d:'2026.12.24',t:'REAPER の見た目と操作の改善',b:['REAPER の鎌を、黒い骨格と紫晶の刃に描き直しました（性能は同じです）','連打や二本指の操作で画面が拡大しにくくなりました']},
+ {id:108,d:'2026.12.24',t:'新シリーズ「UNTERMINATED」',b:['MYTH BREAKER に3つ目のシリーズを追加','二人の剣士と戦う「DEADLOCK」が登場。専用BGMは2曲','ボス選択のスワイプが、思いどおりに止まるようになりました','スマホで画面の右端まで表示されるようになりました']},
+ {id:105,d:'2026.12.23',t:'新モード・新武器',b:['強化を選んで進む全8戦の新モード「RECOMPILE;」','新武器「LONGINATE」（ロンギネイト）','VΛNQUISH の叩きつけ攻撃と ULT を強化','戦闘中の一時停止と、セーブの書き出し・読み込み','FREE PLAY のメニューを見やすく整理']}
+];
+const KEY='cyberalpha_news',TOP=NEWS[0].id;let mem=null,shown=0,tm=0;
+const played=()=>Object.keys(SAVE).some(k=>/^\d+-\d+$/.test(k)&&SAVE[k])||Object.keys(SAVE.myth||{}).length>0;
+const put=v=>{mem=v;try{localStorage.setItem(KEY,String(v))}catch(e){}};
+function seen(){if(mem!=null)return mem;let v=NaN;try{v=parseInt(localStorage.getItem(KEY),10)}catch(e){}
+ if(!(v>=0)){v=played()?TOP-1:TOP;if(v==TOP)put(v)}return mem=v}
+const css=document.createElement('style');css.id='v114css';css.textContent=`
+#nwB{position:absolute;top:1.5cqh;right:calc(1.5cqw + var(--nwx,96px));z-index:30;display:none;padding:.5cqh 1.2cqw;font:italic 900 max(8px,1.4cqw) Arial Black,sans-serif;letter-spacing:.06em;line-height:1.5;color:#fff;background:rgba(8,6,16,.75);border:1px solid #19e0ff;cursor:pointer;white-space:nowrap}
+#menu[data-s=title] #nwB{display:block}#nwB::before{content:"";position:absolute;inset:-6px -4px -14px -14px}
+#nwB i{display:none;margin-left:.6em;padding:0 .4em;background:#ff2d9a;color:#fff;font-style:normal}#nwB.un i{display:inline-block}
+#nw{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(3,1,10,.82);color:#fff;font-family:"Chakra Petch",sans-serif;text-align:left;cursor:default}
+#nw.on{display:flex}#nw .p{box-sizing:border-box;display:flex;flex-direction:column;width:min(90cqw,620px);height:min(90cqh,520px);background:#0a0716;border:1px solid rgba(25,224,255,.7);animation:nwI .22s ease-out}
+@keyframes nwI{from{opacity:0;transform:translateY(10px)}}@media (prefers-reduced-motion:reduce){#nw .p{animation:none}}
+#nw .h{flex:none;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-bottom:1px solid rgba(25,224,255,.35)}
+#nw h2{margin:0;font-size:22px;line-height:1.1;font-weight:700;font-style:italic;letter-spacing:.04em}#nw .h span{flex:1;font:600 12px sans-serif;color:#a9b8e6}
+#nw .x{flex:none;width:44px;height:44px;padding:0;background:none;border:0;color:#fff;font:400 28px/1 sans-serif;cursor:pointer}
+#nw .l{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 16px 14px}
+#nw .e{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.14)}#nw .e:last-child{border:0}
+#nw .d{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#8fa3d8}#nw .d i{padding:0 6px;background:#ff2d9a;color:#fff;font-style:normal;font-weight:700}
+#nw h3{margin:2px 0 4px;font:700 16px/1.4 "Chakra Petch",sans-serif;color:#fff}#nw .un h3{color:#6fecff}
+#nw ul{margin:0;padding:0 0 0 1.2em;list-style:square;font:500 13px/1.65 sans-serif;color:#dbe3fa}#nw li::marker{color:#19e0ff}`;document.head.appendChild(css);
+const bt=document.createElement('button');bt.id='nwB';bt.innerHTML='NEWS<i>NEW</i>';bt.setAttribute('aria-label','お知らせ・アップデート情報');menu.appendChild(bt);
+const ov=document.createElement('div');ov.id='nw';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','アップデート情報');menu.appendChild(ov);
+const badge=()=>bt.classList.toggle('un',seen()<TOP);
+const place=()=>{const s=$('sndB');if(s&&s.offsetWidth)bt.style.setProperty('--nwx',`calc(var(--sr,0px) + ${s.offsetWidth+8}px)`)};
+const close=()=>{ov.classList.remove('on');ov.innerHTML=''};
+function open(){const s=seen();shown=1;clearTimeout(tm);
+ ov.innerHTML=`<div class="p"><div class="h"><h2>UPDATE</h2><span>アップデート情報</span><button class="x" aria-label="閉じる">×</button></div><div class="l">${NEWS.map(n=>`<div class="e${n.id>s?' un':''}"><div class="d">${n.d}${n.id>s?'<i>NEW</i>':''}</div><h3>${n.t}</h3><ul>${n.b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div></div>`;
+ ov.classList.add('on');ov.querySelector('.x').onclick=close;put(TOP);badge()}
+bt.addEventListener('click',e=>{e.stopPropagation();ainit();open()});
+ov.addEventListener('click',e=>{e.stopPropagation();if(e.target===ov)close()});ov.addEventListener('pointerdown',e=>e.stopPropagation());
+addEventListener('keydown',e=>{if(!ov.classList.contains('on'))return;if(e.key=='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}},true);
+addEventListener('resize',()=>{if(scrN=='title')place()});
+const free=()=>scrN=='title'&&!(window.AK&&AK.open)&&!['sndP','devP','sv102','dk113'].some(i=>{const e=$(i);return e&&getComputedStyle(e).display!='none'});
+const _sc=scr;scr=function(n){close();clearTimeout(tm);const r=_sc.apply(this,arguments);
+ try{if(n=='title'){place();badge();if(!shown&&seen()<TOP)tm=setTimeout(()=>{if(free())open()},900)}}catch(e){console.error('v114 title',e)}return r}; // すぐ別の画面へ進んだときは出さず、次にホームへ戻ったときに出す
+window.NW114={NEWS,VER:NEWS_VER,open,close};
+}catch(err){console.error('v114',err)}})();
 </script><script>
 // ===== v109: 連打・二本指で画面が拡大しないようにする（iPhone の Safari／ホーム画面版が主な対象） =====
 // ・操作ボタンはすべて pointerdown で動くので、touch の既定動作（ダブルタップ拡大・虫めがね・文字選択・click）を止めても操作は変わらない。

@@ -13,6 +13,11 @@ node -e '
 const h=require("fs").readFileSync("index.html","utf8");let n=0;
 for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)){new (require("vm").Script)(m[1],{filename:"script"+(++n)})}
 if(!n)throw new Error("script が見つかりません");console.log("構文チェックOK："+n+"個")'
+# お知らせの書き忘れ防止：目次の最新番号より NEWS_VER が古ければ止める
+node -e '
+const h=require("fs").readFileSync("index.html","utf8");const v=Math.max(...[...h.matchAll(/^\/\/ \[v(\d+)\]/gm)].map(m=>+m[1])),n=+(h.match(/const NEWS_VER=(\d+)/)||[])[1];
+if(!(n>=v)){console.error("お知らせが未更新です（目次 v"+v+"／NEWS_VER "+n+"）。v114 ブロックの NEWS と NEWS_VER を直してください");process.exit(1)}
+console.log("お知らせOK：v"+n)'
 # 他のチャットの更新を上書きしない（履歴が進んでいたら push は拒否される。--force は使わない）
 git push --atomic origin HEAD:refs/heads/main HEAD:refs/heads/gh-pages
 sha=$(git rev-parse HEAD); echo "送信完了：$sha"
