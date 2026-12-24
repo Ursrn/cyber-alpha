@@ -208,6 +208,7 @@ html,body{width:100%;height:100%}body{display:block}
 // [v110] REAPER 鎌リモデル（drawScythe を丸ごと置き換え。色ごとに画像化して使い回し。判定・全長・持ち位置は不変。window.SC110）
 // [v111] ∅ -PARTS 05「DODECAHEDRON」（SEALED／UNSEALED／Ω。12枚の面＝12の攻撃と個別の破壊、遠距離攻撃の吸収と特性つき反射、Ωの偽装崩壊、FATAL ERROR。window.DOD111、MBS.doDebug）。v87 の embl にアイコンを追加
 // [v112] DODECAHEDRON 戦のBGM「TWELVE SEALS」（bgm/dodecahedron.mp3）＋「FATAL//ERROR」（bgm/dodecahedron_x.mp3：形態変化・Ω・FATAL ERROR のカウントに同期）。window.DOBGM。v89／v92／v95／v97／v108 の監視に DOBGM の条件を追加
+// [v113] DEVELOPER MODE の鍵（合言葉で開く。端末ごとに記憶、「この端末をロック」で解除。localStorage 'cyberalpha_devkey'）
 // ============================================================================
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),menu=$('menu'),msg=$('msg');
 // 画面サイズ：スマホでは端末の縦横比に合わせて横の描画幅Wだけを広げる（高さ・拡大率は不変）。PCは従来どおり800。
@@ -17152,6 +17153,44 @@ xs(()=>{const ST=window.BGM_TRACKS;if(!ST)return;
  window.DODECA_TK=idx;
  const _gt=godTrk;godTrk=function(gi){const d=GODS[gi];if(d&&d.id=='dodecahedron'&&idx.dodecahedron!=null)return idx.dodecahedron;return _gt.apply(this,arguments)}},'tracks');
 })();
+
+// ===== v113: DEVELOPER MODE の鍵（合言葉を知っている人だけが開ける） =====
+// ・合言葉そのものはここに書かない（このファイルは誰でも読める）。HASH は合言葉から一方向に計算した値で、元には戻せない。
+// ・一度開いた端末は localStorage 'cyberalpha_devkey' に鍵を覚える。パネルの「この端末をロック」で忘れ、DEVデータと表示の切り替えも通常に戻す。
+// ・合言葉を変えるとき：新しい合言葉（英小文字と数字。ハイフンなし）を PBKDF2-SHA256（SALT・20万回・32バイト）→16進文字→SHA-256 にした値を HASH に入れる。以前の鍵は自動で無効になる。
+// ・ブラウザだけで動くゲームなので、コードを改造できる人までは防げない。通常セーブ・ゲーム本体の動きは変更なし。
+(function(){try{
+const KEY='cyberalpha_devkey',SALT='cyber-alpha/dev/v113',HASH='19d78ceab0fbeba2b5c46d5dc53bd6a5bdb38d1521d004823510703a01abd2f6';let ok=0;
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),en=s=>new TextEncoder().encode(s);
+const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
+const check=async t=>hex(await crypto.subtle.digest('SHA-256',en(t)))===HASH;
+const derive=async p=>hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:en(SALT),iterations:200000},await crypto.subtle.importKey('raw',en(p),'PBKDF2',false,['deriveBits']),256));
+const css=document.createElement('style');css.id='v113css';css.textContent=`
+#dk113{position:fixed;inset:0;z-index:100005;display:none;align-items:flex-start;justify-content:center;padding-top:max(10px,env(safe-area-inset-top));box-sizing:border-box;overflow:auto;background:rgba(0,0,0,.86);color:#fff;font:600 13px/1.6 sans-serif}
+#dk113 form{box-sizing:border-box;width:min(94vw,420px);margin:0;background:#0a0614;border:1px solid #ff8a3a;padding:12px 16px}
+#dk113 b{font-size:15px;color:#ffb070}#dk113 .f{display:flex;gap:8px;margin:8px 0 2px}
+#dk113 input{flex:1;min-width:0;box-sizing:border-box;height:44px;padding:0 10px;background:#04030a;color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:0;font:16px monospace;user-select:text;-webkit-user-select:text}
+#dk113 .m{min-height:21px;color:#ff8a9a}#dk113 .r{display:flex;gap:8px;margin-top:4px}
+#dk113 button{min-height:44px;padding:0 12px;background:#14102a;color:#fff;border:1px solid rgba(255,255,255,.5);font:700 13px sans-serif;cursor:pointer}#dk113 .r button{flex:1}#dk113 .y{background:#ff8a3a;border-color:#ff8a3a;color:#0a0614}`;document.head.appendChild(css);
+const md=document.createElement('div');md.id='dk113';document.body.appendChild(md);['pointerdown','click','keydown','keyup'].forEach(n=>md.addEventListener(n,e=>e.stopPropagation()));
+const sp=document.getElementById('sndP'),close=()=>{md.style.display='none';md.innerHTML=''};
+const _od=window.openDev,enter=()=>{ok=1;close();if(sp)sp.style.display='none';_od()};
+function ask(){if(sp)sp.style.display='flex'; // 設定を開いたまま重ねる（閉じたらそのまま設定に戻る）
+ md.innerHTML='<form autocomplete="off"><b>DEVELOPER MODE</b><br>開発者用の画面です。合言葉を入力してください。<div class="f"><input type="password" aria-label="合言葉" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="s">表示</button></div><div class="m" role="status"></div><div class="r"><button type="submit" class="y">開く</button><button type="button" class="x">閉じる</button></div></form>';md.style.display='flex';
+ const i=md.querySelector('input'),m=md.querySelector('.m'),s=md.querySelector('.s'),y=md.querySelector('.y');let busy=0;i.focus();
+ md.querySelector('.x').onclick=close;i.oninput=()=>{m.textContent=''};s.onclick=()=>{const h=i.type=='password';i.type=h?'text':'password';s.textContent=h?'隠す':'表示'};
+ md.querySelector('form').onsubmit=async e=>{e.preventDefault();if(busy)return;const p=norm(i.value);if(!p){m.textContent='合言葉を入力してください';return}
+  busy=1;y.textContent='確認中…';let t=null,r=false,er=0;try{t=await derive(p);r=await check(t)}catch(x){er=1;console.error('v113',x)}
+  busy=0;if(!i.isConnected)return;y.textContent='開く';
+  if(r){try{localStorage.setItem(KEY,t)}catch(x){}enter()}else m.textContent=er?'この開き方では確認できません。Safari か Chrome で公開URLを開いてください':'合言葉が違います'}}
+window.openDev=async function(){if(ok)return enter();let t=null;try{t=localStorage.getItem(KEY)}catch(e){}
+ if(t){let r=false;try{r=await check(t)}catch(e){}if(r)return enter()}ask()};
+function lock(){if(DEV.on)devOff();if(window.AKDEV){AKDEV.view='real';AKDEV.sample=0}
+ try{localStorage.removeItem('cyberalpha_dev_akasha');localStorage.removeItem(KEY)}catch(e){}
+ ok=0;const p=document.getElementById('devP');p.style.display='none';p.innerHTML='';if(document.body.classList.contains('inMenu')&&['select','weapon','myth'].includes(scrN))scr(scrN);svToast('DEVELOPER MODE をロックしました')}
+const _db=devBuild;devBuild=function(){_db.apply(this,arguments);const x=document.getElementById('dvX');if(!x)return;const b=document.createElement('button');b.id='dvL';b.textContent='この端末をロック';let a=0;
+ b.onclick=()=>{if(!a){a=1;b.className='danger';b.textContent='もう一度押すとロック（DEV DATA は OFF に戻る）';return}lock()};x.parentNode.insertBefore(b,x)};
+}catch(err){console.error('v113',err);window.openDev=function(){}}})();
 </script><script>
 // ===== v109: 連打・二本指で画面が拡大しないようにする（iPhone の Safari／ホーム画面版が主な対象） =====
 // ・操作ボタンはすべて pointerdown で動くので、touch の既定動作（ダブルタップ拡大・虫めがね・文字選択・click）を止めても操作は変わらない。
