@@ -210,6 +210,8 @@ html,body{width:100%;height:100%}body{display:block}
 // [v112] DODECAHEDRON 戦のBGM「TWELVE SEALS」（bgm/dodecahedron.mp3）＋「FATAL//ERROR」（bgm/dodecahedron_x.mp3：形態変化・Ω・FATAL ERROR のカウントに同期）。window.DOBGM。v89／v92／v95／v97／v108 の監視に DOBGM の条件を追加
 // [v113] DEVELOPER MODE の鍵（合言葉で開く。端末ごとに記憶、「この端末をロック」で解除。localStorage 'cyberalpha_devkey'）
 // [v114] アップデート情報（ホーム画面の NEWS ボタン。更新後に1回だけ自動表示。更新のたびに NEWS と NEWS_VER を直す。window.NW114、localStorage 'cyberalpha_news'）
+// [v115] UNTERMINATED 02「OVERFLOW」（window.OVF115、MBS.ofDebug）。v87 の embl にアイコン、v107 の一覧の overflow を実装済みに
+// [v116] OVERFLOW 戦のBGM「0xFF」（bgm/overflow.mp3）＋「WRAPAROUND」（bgm/overflow_x.mp3）。window.OFBGM。他のボス曲の監視に OFBGM の条件を追加
 // ============================================================================
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),menu=$('menu'),msg=$('msg');
 // 画面サイズ：スマホでは端末の縦横比に合わせて横の描画幅Wだけを広げる（高さ・拡大率は不変）。PCは従来どおり800。
@@ -11366,6 +11368,8 @@ function embl(b,c){const s='fill="none" stroke="'+c+'" stroke-width="2.6" stroke
  else if(b.id=='deadlock'){// v107：錠と、交差する二本の鍵の刀
   const k=(r,o)=>`<g transform="rotate(${r} 50 56)" opacity="${o}"><path d="M48 96 V14 L52 6 V96 Z" fill="${c}" stroke="none"/><path d="M52 14 h9 v5 h-9 M52 24 h6 v4 h-6 M52 33 h9 v5 h-9" fill="${c}" stroke="none"/><path d="M40 82 h20" stroke="${c}" stroke-width="3"/></g>`;
   x=`${k(-38,.55)}${k(38,.95)}<path d="M36 46 V34 a14 14 0 0 1 28 0 V46" fill="none" stroke="#0b0b10" stroke-width="9"/><path d="M36 46 V34 a14 14 0 0 1 28 0 V46" fill="none" stroke="${c}" stroke-width="5"/><path d="M28 45 H72 V72 L62 80 H38 L28 72 Z" fill="#0d0d13" ${s.replace('fill="none"','')}/><circle cx="50" cy="58" r="5.4" fill="${c}"/><path d="M47.4 59 h5.2 l2.4 13 h-10 z" fill="${c}"/>`}
+ else if(b.id=='overflow'){// v115：頭の杯からあふれ続ける器
+  x=`<circle cx="50" cy="38" r="30" ${s} opacity=".6"/><path d="M50 4 V10 M20 18 l5 4 M80 18 l-5 4 M15 46 h6 M79 46 h6" ${s}/><path d="M30 24 C28 42 33 52 29 68 M70 24 C72 42 67 52 71 66 M36 27 C35 42 38 48 35 60 M64 27 C65 42 62 48 65 58" fill="none" stroke="${c}" stroke-width="3.6" stroke-linecap="round" opacity=".8"/><path d="M26 22 C36 12 64 12 74 22 C67 31 57 33 50 33 C43 33 33 31 26 22Z" fill="${c}"/><path d="M45 33 C44 40 47 44 50 46 C53 44 56 40 55 33Z" fill="#0b100b" ${s.replace('fill="none"','')}/><path d="M47 50 L42 56 L46 66 C42 78 36 84 28 92 C36 95 40 91 44 95 C48 91 52 91 56 95 C60 91 64 95 72 92 C64 84 58 78 54 66 L58 56 L53 50Z" fill="${c}" opacity=".9"/><ellipse cx="50" cy="80" rx="5.4" ry="8" fill="#0b100b"/>`}
  return `<svg class="me" viewBox="0 0 100 100">${x}</svg>`}
 function clampD(b){let k=Math.max(0,Math.min(2,DIFF|0));while(k>0&&!dOk(b,k))k--;return k}
 function listHTML(S){const L=S.list;let s=V8.sel[S.id];if(!(s>=0&&s<L.length))s=0;V8.i=s;V8.pos=V8.tgt=s;V8.d=clampD(L[s]);V8.busy=0;
@@ -11395,7 +11399,7 @@ function panel(anim){const R=V8.root;if(!R)return;const S=curS(),L=S.list,i=V8.i
  const rl=b.role?`<span class="rl">${b.role}</span>`:'';let h;
  if(u){const d=b.def,best=c?fmtT(c.t):'\u2014',sc=c&&c.score?c.score:'\u2014';
   h=`<div class="tg"><i></i>TARGET ${b.num} // ${S.cls}</div>
-<div class="nm${anim?' gl':''}"${d.nm.length>10?' style="zoom:.62"':d.nm.length>7?' style="zoom:.84"':''}>${d.nm}<u>${d.jp}</u>${rl}</div>
+<div class="nm${anim?' gl':''}"${d.nm.length>10?' style="zoom:.62"':d.nm.length>7?` style="zoom:${(d.jp||'').length>6?.76:.84}"`:''}>${d.nm}<u>${d.jp}</u>${rl}</div>
 <div class="id">${d.idn}</div>
 <div class="tw">${d.tw}<small>${d.twe}</small></div>
 <div class="rc"><div>BEST TIME<b>${best}</b></div><div>HI-SCORE<b>${sc}</b></div><div>STATUS<b style="color:${c?'var(--gc)':'#8a8a96'}">${c?'NEUTRALIZED':'ACTIVE'}</b></div></div>
@@ -12092,7 +12096,7 @@ setInterval(()=>xs(()=>{if(!ok())return;if(M.restoreAt&&AC.currentTime>=M.restor
  if(M.duck&&!M.on&&!M.restoreAt){const b=typeof BOSS!='undefined'?BOSS:null;if(!(b&&b.cube&&!b.dead&&b.cube.cx)&&!(window.CUBE87&&CUBE87.state&&CUBE87.state.dead))duck(false,1)}
  if(M.on&&(typeof state=='undefined'||state!='play'))stopAll(0);
  // 念のため：絞っていないのに通常BGMの音量が戻っていなければ、元の値に直す
- const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
+ const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&!(window.OFBGM&&(window.OFBGM.duck||window.OFBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
 const _st=start;start=function(){xs(()=>{if(ok()&&(M.on||M.duck))stopAll(1)},'st');return _st.apply(this,arguments)};
 const _sc=scr;scr=function(n){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(n=='over')},'scr');return _sc.apply(this,arguments)};
 // CUBE と戦うときに前もって読み込んでおく
@@ -12978,7 +12982,7 @@ M.ev=function(k){if(!ok())return 0;
 setInterval(()=>xs(()=>{if(!ok())return;if(M.restoreAt&&AC.currentTime>=M.restoreAt){M.restoreAt=0;duck(false,1.6)}
  if(M.duck&&!M.on&&!M.restoreAt)duck(false,1);
  if(M.on){const b=typeof BOSS!='undefined'?BOSS:null;if(typeof state=='undefined'||state!='play'||!(b&&b.rs&&!b.dead))stopAll(0)}
- const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
+ const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&!(window.OFBGM&&(window.OFBGM.duck||window.OFBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
 const _st=start;start=function(){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(1)},'st');return _st.apply(this,arguments)};
 const _sc=scr;scr=function(n){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(n=='over')},'scr');return _sc.apply(this,arguments)};
 // ROSETTA と戦うときに前もって読み込んでおく
@@ -14004,7 +14008,7 @@ M.ev=function(k){if(!ok())return 0;
 setInterval(()=>xs(()=>{if(!ok())return;if(M.restoreAt&&AC.currentTime>=M.restoreAt){M.restoreAt=0;duck(false,1.6)}
  if(M.duck&&!M.on&&!M.restoreAt)duck(false,1);
  if(M.on&&(typeof state=='undefined'||state!='play'||!pb()))stopAll(0);
- const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
+ const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&!(window.OFBGM&&(window.OFBGM.duck||window.OFBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
 const _st=start;start=function(){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(1)},'st');return _st.apply(this,arguments)};
 const _sc=scr;scr=function(n){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(n=='over')},'scr');return _sc.apply(this,arguments)};
 // PENROSE と戦うときに前もって読み込んでおく
@@ -14851,7 +14855,7 @@ M.ev=function(k){if(!ok())return 0;
 setInterval(()=>xs(()=>{if(!ok())return;if(M.restoreAt&&AC.currentTime>=M.restoreAt){M.restoreAt=0;duck(false,1.6)}
  if(M.duck&&!M.on&&!M.restoreAt)duck(false,1);
  if(M.on&&(typeof state=='undefined'||state!='play'||!pb()))stopAll(0);
- const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
+ const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&!(window.OFBGM&&(window.OFBGM.duck||window.OFBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
 const _st=start;start=function(){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(1)},'st');return _st.apply(this,arguments)};
 const _sc=scr;scr=function(n){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(n=='over')},'scr');return _sc.apply(this,arguments)};
 // VOYNICH と戦うときに前もって読み込んでおく
@@ -16292,7 +16296,7 @@ M.ev=function(k){if(!ok())return 0;
 setInterval(()=>xs(()=>{if(!ok())return;if(M.restoreAt&&AC.currentTime>=M.restoreAt){M.restoreAt=0;duck(false,1.6)}
  if(M.duck&&!M.on&&!M.restoreAt)duck(false,1);
  if(M.on&&(typeof state=='undefined'||state!='play'||!pb()))stopAll(0);
- const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
+ const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&!(window.OFBGM&&(window.OFBGM.duck||window.OFBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
 const _st=start;start=function(){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(1)},'st');return _st.apply(this,arguments)};
 const _sc=scr;scr=function(n){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(n=='over')},'scr');return _sc.apply(this,arguments)};
 // DEADLOCK と戦うときに前もって読み込んでおく
@@ -17193,14 +17197,500 @@ const _db=devBuild;devBuild=function(){_db.apply(this,arguments);const x=documen
  b.onclick=()=>{if(!a){a=1;b.className='danger';b.textContent='もう一度押すとロック（DEV DATA は OFF に戻る）';return}lock()};x.parentNode.insertBefore(b,x)};
 }catch(err){console.error('v113',err);window.openDev=function(){}}})();
 
+// ===== v115: UNTERMINATED 02「OVERFLOW」— 中身を捨てる命令を持たないまま、注がれ続ける器 =====
+// [コンセプト]
+// ・OVERFLOW：「;」が打たれなかったため、注ぐことをやめられない器。頭は杯、体は白磁の像。中身（値）が永遠にあふれ、こぼれた値は「雫」になって歩き出す。
+// ・255 に 1 を足すと 0 に戻る（桁あふれ）。DEADLOCK が一騎打ちなら、こちらは増え続けるものを薙ぎ払う戦い。倒すと器が金で継がれ、最後の一滴が「;」になる。
+// [設計メモ]
+// ・DEADLOCK（v107）と同じ方式：出撃時だけ GODS に一時追加し、共通の関数を最外側で包む。記録は SAVE.myth.overflow（既存形式）。
+// ・容量 c.mem（0〜255）＝床の下の水位・胴の窓の数・HPバーの下の細い線。雫（E に入る ofB）が多いほど速く増え、倒すと減ってボスにも少しダメージが返る。255 で MK.flood。
+// ・雫は放っておくと合体して 1→2→4 と大きくなる。跳ぶ瞬間（縮んでから 0.4秒後）だけ当たり判定がある。
+// ・HP の区切り：100→66%（I：CAPACITY）→ 66→33%（II：MEMORY LEAK）→ 33→0%（III：WRAPAROUND）。14% で一度だけ「全解放」（FREE ALL）。
+// ・第3形態は画面を固定し（VX.lk）、自機と一部の波が画面の端から反対側へ抜ける。
+// ・攻撃はすべて hz()（予告 pre 秒 → 判定 act 秒）。予告の図形・判定・ジャストシフトの検知は同じ座標（hzIn）を使う。
+(function(){
+const MBS=window.MBS;if(!MBS||!MBS.UNT)return;
+const xs=(f,t)=>{try{return f()}catch(e){if((xs.n=(xs.n||0)+1)<40)console.error('v115 '+(t||''),e)}};
+const FD="'Chakra Petch','Arial Black',Impact,sans-serif",FM="'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif";
+const CL=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>{t=CL(t,0,1);return t*t*(3-2*t)},eIn=t=>{t=CL(t,0,1);return t*t*t},eOut=t=>{t=CL(t,0,1);return 1-Math.pow(1-t,3)},rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,k)=>a+(b-a)*k,pick1=a=>a[Math.random()*a.length|0];
+const TAU=Math.PI*2,PI=Math.PI,CL1='#b8ff3c',CWN='#ffd03a'; // 液体の色／予告の色（背景と混ざらない琥珀色）
+
+// =====================================================================
+// 1. データ
+// =====================================================================
+const OF_D={id:'overflow',series:'unterminated',nm:'OVERFLOW',jp:'オーバーフロー',num:'02',idn:'BUFFER OVERRUN',tw:'満ちてなお、注がれ続ける',twe:'THE VESSEL THAT CANNOT STOP',ep:'満溢の器',
+ col:CL1,col2:'#ffffff',hp:3100,w:104,h:240,bg:3,df:.9,brk:.75,atk:[[],[],[]],
+ l:['[ UNTERMINATED / 02 ] 注グ。……満チテイル。注グ。……満チテイル。','[ MEMORY LEAK ] 器ガ、鳴ッテイル。止メ方ヲ、知ラナイ。','[ 255 + 1 = 0 ] 空ニ、戻ッタ。モウ一度、注ゲル。','[ RELEASE ] ……チョウド、イッパイ ;']};
+{const b=MBS.UNT.find(q=>q.id=='overflow');if(b)Object.assign(b,{impl:1,def:OF_D,col:CL1,unlock:()=>true,cond:''})}
+MBS.OF_D=OF_D;
+
+// =====================================================================
+// 2. 調整値
+// =====================================================================
+const CFG=window.OVF115={
+ P2:.66,P3:.33,
+ DMG:{pour:110,palm:125,wave:70,glob:80,sweep:100,geyser:95,jet:85,block:85,topple:125,clap:130,line:100,bit:120,flood:150,blob:[42,58,80]},
+ PW:1.12,               // 与えるダメージの倍率（全攻撃共通）
+ GAP:[.5,.36,.32],       // 攻撃の間隔（形態ごと）
+ SPD:[1,1.06,1.12],     // NORMAL / HARD / RAGE：攻撃全体の速さ（予告と判定が同じ割合）
+ TR2:3.6,TR3:4.8,       // 形態変化の長さ（BGM の i2 3小節／morph 4小節）
+ MEM:{base:4.2,per:1.9,add:6,free:7}, // 容量：毎秒の自然増／雫の大きさ1につき毎秒／雫が落ちたとき／倒したとき減る量
+ SPN:[1.7,1.35,1.3],CAP:[10,12,12],      // 雫がひとりでに落ちる間隔と、同時に存在する数の上限
+ FREED:.0028,           // 雫（大きさ1）を倒したとき、ボスへ返るダメージ（最大HP比）
+ OPEN:1.25,             // 全解放に成功した後の隙の間の被ダメージ倍率
+ FREE:{at:.14,n:13,wv:3,T:[14,13,12],stun:5.5,dmg:.05}, // 全解放：発動HP／1波の雫の数／波の数／制限時間／隙／返しのダメージ
+ CAM:[.9,.88,1]
+};
+const VX={hz:[],sl:[],rt:[],txt:null,flash:0,ink:0,red:0,dead:null,tint:0,wr:0,lk:null,bits:null};
+CFG.state=VX;
+const isOf=e=>!!(e&&e.of);
+function ofBoss(){if(typeof E=='undefined'||!E)return null;for(const e of E)if(e.of&&!e.dead)return e;return null}
+MBS.ofBoss=ofBoss;
+
+// ---------- 共通 ----------
+function pInv(){return !P||P.hp<=0||P.inv>0||P.dsh>0||P.cbGone||(typeof vxInv=='function'&&vxInv())}
+function hitP(dmg,sx){if(pInv())return false;const h0=P.hp,i0=P.inv;hurtP(Math.sign(P.x-(sx==null?P.x-1:sx))||1,dmg*CFG.PW);return P.hp<h0||P.inv>i0}
+function pOv(x0,x1,y0,y1){return P.x+12>x0&&P.x-12<x1&&P.y>y0&&P.y-50<y1}
+const PYS=[-8,-26,-44];
+function dSeg(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,L=vx*vx+vy*vy||1;let u=((px-ax)*vx+(py-ay)*vy)/L;u=CL(u,0,1);return Math.hypot(px-(ax+vx*u),py-(ay+vy*u))}
+function segNear(x,y,q,r){for(const k of PYS)if(dSeg(x,y+k,q.ax,q.ay,q.bx,q.by)<r+9)return true;return false}
+function vis(){const z=(typeof TCAM!='undefined'&&TCAM.z)||1,px=P?P.x-cam:W/2;return[cam+px-px/z,cam+px+(W-px)/z,GY-GY/z]}
+function clampV(x,m){const v=vis();return CL(x,v[0]+(m||40),v[1]-(m||40))}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+
+// ---------- 効果音（液体＝泡と飛沫、器＝磁器の割れる音） ----------
+const A=()=>typeof AC!='undefined'&&AC;
+function sShakin(v,p){if(!A())return;const t0=AC.currentTime;v=v||1;p=p||1;nz(t0,.1,'highpass',3200*p,9500,.34*v,null,.9);nz(t0+.02,.26,'bandpass',5200*p,8800,.2*v,null,6);[2960,4430,6640].forEach((f,i)=>os(t0+.03,'sine',f*p,f*p*1.015,.42-i*.08,.055*v/(i+1),null,.012));os(t0,'sawtooth',420,70,.12,.1*v)}
+function sMark(i){if(!A())return;const t0=AC.currentTime,f=1250*Math.pow(1.0595,(i||0)%12);os(t0,'triangle',f,f*1.5,.05,.05);nz(t0,.04,'highpass',6000,9000,.07)}
+function sWarn(k){if(!A())return;const t0=AC.currentTime;os(t0,'triangle',k?622:233,k?640:226,.32,.07);os(t0+.06,'triangle',k?932:349,k?950:340,.32,.05)}
+function sBig(){if(!A())return;const t0=AC.currentTime;os(t0,'sine',70,22,1.8,1.3);nz(t0,1.4,'lowpass',5200,110,.9).connect(rvS);[523,784,1108,1661].forEach((f,i)=>os(t0+i*.012,'triangle',f,f*.99,1.6-i*.2,.07))}
+function sBell(){if(!A())return;const t0=AC.currentTime;[330,662,995,1420,2110].forEach((f,i)=>os(t0,'sine',f,f*.998,2.2-i*.3,.1/(i+1)))}
+function sBeat(v){if(!A())return;const t0=AC.currentTime;os(t0,'sine',64,34,.2,.7*(v||1));os(t0+.17,'sine',54,30,.24,.5*(v||1))}
+function sBlip(v,p){if(!A())return;const t0=AC.currentTime;os(t0,'sine',260*(p||1),760*(p||1),.09,.16*(v||1))}
+function sPop(n){if(!A())return;const t0=AC.currentTime,f=420*Math.pow(1.0595,Math.min(24,n||0));os(t0,'sine',f,f*2.3,.08,.24);nz(t0,.06,'bandpass',2400,5200,.22,null,1.4);os(t0+.03,'triangle',f*3,f*3,.12,.05)}
+function sDrip(){if(!A())return;const t0=AC.currentTime;os(t0,'sine',900,1900,.07,.3);os(t0+.05,'sine',620,1300,.16,.2);nz(t0,.3,'bandpass',1800,900,.12,null,3).connect(rvS)}
+function sSplash(v){if(!A())return;const t0=AC.currentTime;v=v||1;nz(t0,.42,'bandpass',1500,420,.75*v,null,.7);nz(t0+.02,.22,'highpass',3600,7000,.24*v);os(t0,'sine',150,46,.32,.7*v);for(let i=0;i<4;i++)os(t0+.05+i*.045,'sine',340+i*120,900+i*170,.07,.07*v)}
+function sJet(v){if(!A())return;const t0=AC.currentTime;v=v||1;nz(t0,.34,'bandpass',5200,900,.7*v,null,1.1);os(t0,'sawtooth',320,60,.2,.14*v);os(t0,'sine',120,44,.25,.5*v)}
+function sWhoosh(v){if(!A())return;const t0=AC.currentTime;v=v||1;nz(t0,.5,'bandpass',500,2600,.6*v,null,1.2);os(t0,'sine',84,40,.4,.6*v)}
+function sSlam(v){if(!A())return;const t0=AC.currentTime;v=v||1;os(t0,'sine',98,26,.6,1.1*v);nz(t0,.34,'lowpass',2400,90,.75*v);[1180,1890,2740].forEach((f,i)=>os(t0+.005,'triangle',f,f*.99,.24-i*.05,.05*v))}
+function sCrack(){if(!A())return;const t0=AC.currentTime;for(let i=0;i<7;i++){const u=t0+i*.028+Math.random()*.02,f=1900+Math.random()*3600;nz(u,.03,'highpass',3200,8000,.3);os(u,'triangle',f,f*.97,.1,.05)}}
+function sAlarm(){if(!A())return;const t0=AC.currentTime;for(let i=0;i<3;i++){os(t0+i*.2,'square',880,880,.09,.07);os(t0+i*.2+.09,'square',587,587,.09,.07)}}
+const ofBgm=k=>{try{if(window.OFBGM)return window.OFBGM.ev(k)||0}catch(x){console.error('v116 bgm',x)}return 0};
+
+// =====================================================================
+// 3. 攻撃判定の共通部品（v107 と同じ考え方。wrap：画面の端から反対側へ抜ける回数）
+// =====================================================================
+// sh: 'rect' / 'seg'（棒）。trk：予告の途中まで自機や剣士を追う（lk 秒前に固定）。who：'H'/'W'/'G'（色）。st：見た目
+function hz(o){o=Object.assign({t:0,dl:0,pre:.8,act:.12,dmg:80,sh:'rect',vx:0,who:'G',lk:.3,sk:9,st:'cut',x0:0,x1:0,y0:GY-420,y1:GY+10,sd:Math.random()*99},o);VX.hz.push(o);return o}
+function hzIn(q){if(!P)return false;if(q.sh=='seg')return segNear(P.x,P.y,q,q.r);return pOv(q.x0,q.x1,q.y0,q.y1)}
+function hzTick(e,dt){for(const q of VX.hz){if(q.dl>0){q.dl-=dt;if(q.dl>0)continue}const t0=q.t;q.t+=dt;
+  if(q.trk&&(!q.tk||q.t<q.pre-q.lk)){q.tk=1;q.trk(q)}
+  if(!q.ws){q.ws=1;if(!q.mute)sWarn(0)}
+  if(t0<q.pre&&q.t>=q.pre){if(!q.sil)(q.snd||sSlam)(q.vol||1);shake=Math.max(shake,q.sk);if(q.fire)xs(()=>q.fire(q),'fire')}
+  if(q.t>=q.pre&&q.t<q.pre+q.act){if(q.vx){q.x0+=q.vx*dt;q.x1+=q.vx*dt;if(q.wrap){const v=vis(),w=v[1]-v[0]+60,m=(q.x0+q.x1)/2,d=m>v[1]+30&&q.vx>0?-w:m<v[0]-30&&q.vx<0?w:0;if(d){q.x0+=d;q.x1+=d;q.wrap--;q.hit=0}}}if(!q.hit&&P&&P.hp>0&&hzIn(q)){const cx=q.sh=='seg'?(q.ax+q.bx)/2:q.vx?q.x0-Math.sign(q.vx)*60:(Math.max(q.x0,P.x-300)+Math.min(q.x1,P.x+300))/2;if(hitP(q.dmg,cx)){q.hit=1;if(q.onHit)q.onHit()}}}}
+ VX.hz=VX.hz.filter(q=>q.dl>0||q.t<q.pre+q.act+(q.fd||.3))}
+const hzCut=()=>{VX.hz=VX.hz.filter(q=>q.dl<=0&&q.t>=q.pre&&!q.vx)};
+function ofThreat(win){const e=ofBoss();if(!e||e.st>0)return null;let b=null;for(const q of VX.hz){if(q.dl>0||q.hit)continue;const r=q.pre-q.t;if(q.t>=q.pre+q.act||r>win)continue;let z=q;if(q.vx){const s=r>0?Math.max(0,win-r):win;z=Object.assign({},q,{x0:Math.min(q.x0,q.x0+q.vx*s),x1:Math.max(q.x1,q.x1+q.vx*s)})}if(hzIn(z)){const t=Math.max(0,r);if(b==null||t<b)b=t}}return b}
+const _js=jsThreat;jsThreat=function(){const r=_js.apply(this,arguments);if(!P||P.hp<=0||state!='play'||P.inv>0||P.dsh>0||P.um||P.js||P.jsCd>0||P.ucin>0||!ofBoss())return r;let t=null;xs(()=>{t=ofThreat(JSC.win)},'threat');if(t!=null&&(!r||t<r.t))return{t,src:BOSS};return r};
+
+// 斬撃：両端が細い白い太刀筋（黒い縁＋剣士の色）。k=0→1 で消える
+function blade(x0,y0,x1,y1,w,col,k){const a=1-k,L=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/L,uy=(y1-y0)/L,nx=-uy,ny=ux,ww=w*(k<.12?1:Math.pow(1-(k-.12)/.88,1.6));
+ const pth=(z,s)=>{g.beginPath();g.moveTo(x0-ux*s,y0-uy*s);g.quadraticCurveTo((x0*.45+x1*.55)+nx*z*2,(y0*.45+y1*.55)+ny*z*2,x1+ux*s,y1+uy*s);g.quadraticCurveTo((x0*.45+x1*.55)-nx*z*1.5,(y0*.45+y1*.55)-ny*z*1.5,x0-ux*s,y0-uy*s);g.closePath()};
+ g.save();g.globalAlpha=Math.min(1,a*1.6);pth(ww*1.25+3,16);g.fillStyle='rgba(4,4,8,.92)';g.fill();g.globalCompositeOperation='lighter';pth(ww*1.15,10);g.fillStyle=hexA(col,.85);g.fill();pth(ww*.72,0);g.fillStyle='#fff';g.fill();g.restore()}
+function slash(x0,y0,x1,y1,w,col,d,dl){VX.sl.push({x0,y0,x1,y1,w,col,t:-(dl||0),d:d||.3})}
+// =====================================================================
+// 3b. 予告と攻撃の描画（液体・磁器・スタック）
+// =====================================================================
+function hzPath(q){g.beginPath();if(q.sh=='seg'){const a=Math.atan2(q.by-q.ay,q.bx-q.ax),nx=-Math.sin(a)*q.r,ny=Math.cos(a)*q.r;g.moveTo(q.ax-cam+nx,q.ay+ny);g.lineTo(q.bx-cam+nx,q.by+ny);g.lineTo(q.bx-cam-nx,q.by-ny);g.lineTo(q.ax-cam-nx,q.ay-ny);g.closePath()}else{const v=vis(),a=Math.max(q.x0,v[0]-60),b=Math.min(q.x1,v[1]+60);if(b>a)g.rect(a-cam,Math.max(q.y0,v[2]-10),b-a,Math.min(q.y1,GY+3)-Math.max(q.y0,v[2]-10))}}
+// 液体の柱：上から下（dir=1）／下から上（dir=-1）。揺れる縁＋芯の光
+function liquid(x,w,y0,y1,al,sd){const n=9;g.save();g.globalAlpha*=al;const side=(m,s)=>{for(let i=0;i<=n;i++){const u=s>0?i/n:1-i/n,y=lerp(y0,y1,u),wb=Math.sin(u*9-T*26+sd+(s>0?0:2))*3.4;g.lineTo(x+s*(w*m+wb),y)}};
+ g.beginPath();side(1.12,1);side(1.12,-1);g.closePath();g.fillStyle='#04180b';g.fill();g.beginPath();side(.96,1);side(.96,-1);g.closePath();const lg=g.createLinearGradient(x-w,0,x+w,0);lg.addColorStop(0,'#3b9a24');lg.addColorStop(.3,CL1);lg.addColorStop(.46,'#fbffe0');lg.addColorStop(.62,CL1);lg.addColorStop(1,'#1f6a1c');g.fillStyle=lg;g.fill();g.restore()}
+function splash(x,al,k,w){g.save();g.globalAlpha*=al;for(let i=0;i<9;i++){const a=(i-4)/4,h=(1-Math.abs(a)*.6)*(26+46*eOut(k)),xx=x+a*w*(.9+.7*k);g.beginPath();g.moveTo(xx-8,GY+2);g.quadraticCurveTo(xx+a*14,GY-h*.7,xx+a*24,GY-h);g.quadraticCurveTo(xx+a*4,GY-h*.4,xx+8,GY+2);g.fillStyle=i%2?'#2f8a22':CL1;g.fill()}g.restore()}
+// 磁器の巨大な手（指先が下）
+function bigHand(x,y,s,al,flip){g.save();g.globalAlpha*=al;g.translate(x,y);g.scale(s*(flip?-1:1),s);g.lineJoin='round';g.lineCap='round';const P0='#f4f1ea',P1='#b9c0bf',O='#20302a';
+ g.strokeStyle=O;g.lineWidth=2.2;const fl=g.createLinearGradient(-20,0,20,0);fl.addColorStop(0,'#fff');fl.addColorStop(1,P1);g.fillStyle=fl;g.beginPath();g.moveTo(-24,-300);g.quadraticCurveTo(-24,-150,-15,-92);g.lineTo(16,-92);g.quadraticCurveTo(25,-150,25,-300);g.fill();g.stroke();g.fillStyle='#e0b84c';for(const y of[-104,-116]){g.beginPath();g.rect(-19,y,38,7);g.fill();g.stroke()}
+ for(const[a,l,b]of[[-27,58,-6],[-10,72,-2],[8,70,2],[25,55,7]]){g.beginPath();g.moveTo(a-7,-34);g.lineTo(a+b-6,-34+l*.52);g.lineTo(a+b*1.7-3,l-34);g.lineTo(a+b*1.7+3,l-34);g.lineTo(a+b+6,-34+l*.52);g.lineTo(a+7,-34);g.closePath();g.fillStyle=P0;g.fill();g.stroke();g.beginPath();g.moveTo(a+b-6,-34+l*.5);g.lineTo(a+b+6,-34+l*.5);g.stroke()}
+ g.beginPath();g.moveTo(-17,-94);g.quadraticCurveTo(-40,-66,-35,-30);g.lineTo(34,-30);g.quadraticCurveTo(40,-66,18,-94);g.closePath();const lg=g.createLinearGradient(-36,0,38,0);lg.addColorStop(0,'#ffffff');lg.addColorStop(1,P1);g.fillStyle=lg;g.fill();g.stroke();
+ g.beginPath();g.moveTo(-34,-66);g.quadraticCurveTo(-58,-50,-50,-20);g.lineTo(-43,-18);g.quadraticCurveTo(-44,-38,-31,-44);g.fillStyle=P0;g.fill();g.stroke();
+ g.strokeStyle=CL1;g.lineWidth=2;g.beginPath();g.moveTo(10,-78);g.lineTo(2,-62);g.lineTo(13,-50);g.lineTo(4,-32);g.moveTo(2,-62);g.lineTo(-12,-54);g.stroke();g.restore()}
+function stackBlock(x,y,w,h,i,al){g.save();g.globalAlpha*=al;g.fillStyle='#0a1a10';g.fillRect(x-w,y-h,w*2,h);g.fillStyle='rgba(150,230,90,.16)';g.fillRect(x-w,y-h,w*2,h*.3);g.strokeStyle=CL1;g.lineWidth=1.8;g.strokeRect(x-w+1,y-h+1,w*2-2,h-2);g.fillStyle=CL1;g.font='bold 11px Courier New,monospace';g.textAlign='center';g.fillText('FRAME '+('0'+i).slice(-2),x,y-h/2+4);g.fillRect(x-w+5,y-h+6,4,h-12);g.restore()}
+function drawHz(){const v=vis();for(const q of VX.hz){if(q.dl>0)continue;const col=q.col||CWN,m=(q.x0+q.x1)/2-cam,w=(q.x1-q.x0)/2;g.save();
+  if(q.t<q.pre){const k=q.t/q.pre,hot=q.t>q.pre-Math.max(.18,q.lk),bl=.5+.5*Math.sin(T*30);hzPath(q);g.fillStyle=hexA(col,.07+(hot?.13+.1*bl:.1*k));g.fill();g.strokeStyle=hot?`rgba(255,255,255,${.6+.4*bl})`:hexA(col,.4+.5*k);g.lineWidth=hot?2.2:1.4;g.setLineDash([10,6]);g.lineDashOffset=-T*60;g.stroke();g.setLineDash([]);
+   if(q.vx){const s=Math.sign(q.vx),x0=CL(m,v[0]-cam+20,v[1]-cam-20),y=(q.y0+Math.min(GY,q.y1))/2;g.strokeStyle=hexA(col,.4+.5*k);g.lineWidth=3;g.beginPath();for(let i=1;i<5;i++){const x=x0+s*(20+i*46+(T*120)%46);g.moveTo(x-s*9,y-9);g.lineTo(x,y);g.lineTo(x-s*9,y+9)}g.stroke()}
+   else if(q.sh=='rect'&&w<230){g.fillStyle=hexA(col,.95);g.fillRect(q.x0-cam,GY,w*2*k,3)}
+   if(q.st=='pour'){const e=ofBoss();if(e){const h=headPos(e);const u=eOut(k*1.6),x=lerp(h[0],q.x0+w,u)-cam;glob(x,lerp(h[1],v[2]+26,u),9+5*k,1)}}
+   if(q.st=='glob'){const u=k,x=lerp(q.sx,q.x0+w,u)-cam,y=lerp(q.sy,GY-10,u)-Math.sin(u*PI)*150;glob(x,y,12,1)}
+   if(q.st=='palm')bigHand(m,v[2]+78+16*k,w/46,CL(k*3,0,.92),q.fl);
+   if(q.st=='clap')for(const s of[-1,1]){g.save();g.translate(m+s*(230-20*k),GY-120);g.rotate(s*PI/2);bigHand(0,0,1.7,CL(k*3,0,.95),s>0);g.restore()}
+   if(q.st=='block')stackBlock(m,v[2]+44+10*k,w,34,q.n,CL(k*3,0,.95));
+   if(q.st=='topple')for(let i=0;i<6;i++){const sh=Math.sin(T*40+i)*2*k;stackBlock(q.px-cam+sh*(i*.5)+q.s*k*k*i*3,GY-i*34,44,34,i+1,CL(k*4,0,1))}}
+  else{const u=q.t-q.pre,k=CL((u-q.act*.5)/(q.fd||.3),0,1),a=1-k;
+   if(q.st=='wave'){const s=Math.sign(q.vx),h=q.big?74:58,al=u<q.act?1:a;g.globalAlpha=al;for(let i=3;i>=0;i--){const x=m-s*i*20,hh=h*(1-i*.2)*(.94+.06*Math.sin(T*30+i));g.beginPath();g.moveTo(x-s*46,GY+3);g.quadraticCurveTo(x-s*22,GY-hh*.5,x+s*2,GY-hh);g.quadraticCurveTo(x+s*30,GY-hh*.98,x+s*25,GY-hh*.55);g.quadraticCurveTo(x+s*8,GY-hh*.6,x+s*16,GY+3);g.closePath();g.fillStyle=['#eaffb0',CL1,'#3b9a24','#0c3d15'][i];g.fill();if(!i){g.strokeStyle='#04180b';g.lineWidth=2;g.stroke()}}}
+   else if(q.st=='pour'||q.st=='geyser'){const dn=q.st=='pour',r=eOut(u/.08);liquid(m,w*(.8*a+.1),dn?v[2]-20:GY+6,dn?lerp(v[2]-20,GY+2,r):GY+6-300*r,a,q.sd);splash(m,a,k,w)}
+   else if(q.st=='glob')splash(m,a,k,w*.8);
+   else if(q.st=='palm'){bigHand(m,lerp(v[2]+94,GY-26,eIn(u/.06))-32,w/46,a,q.fl);splash(m,a*.9,k,w)}
+   else if(q.st=='clap'){for(const s of[-1,1]){g.save();g.globalAlpha=a;g.translate(m+s*lerp(210,36,eIn(u/.06)),GY-120);g.rotate(s*PI/2);bigHand(0,0,1.7,1,s>0);g.restore()}g.globalCompositeOperation='lighter';g.fillStyle=`rgba(230,255,170,${.6*a})`;g.fillRect(m-10*a,GY-330,20*a,330)}
+   else if(q.st=='arm'){const s=Math.sign(q.vx),al=u<q.act?1:a,hi=q.y1<GY;g.globalAlpha=al;g.save();g.translate(m+s*26,hi?GY-118:GY-24);g.rotate(-s*PI/2);bigHand(0,0,hi?1.35:.95,1,s<0);g.restore();g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){g.fillStyle=hexA(CL1,.3-.06*i);g.fillRect(Math.min(m,m-s*230),(hi?GY-160:GY-42)+i*(hi?26:10),230,hi?9:4)}}
+   else if(q.st=='jet'){const s=q.s,y=(q.y0+Math.min(q.y1,GY))/2,h=(Math.min(q.y1,GY)-q.y0)/2*a+1,r=eOut(u/.07),x0=(s>0?v[0]:v[1])-cam,x1=lerp(x0,(s>0?v[1]:v[0])-cam,r);g.globalAlpha=a;const lg=g.createLinearGradient(0,y-h,0,y+h);lg.addColorStop(0,'#1f6a1c');lg.addColorStop(.3,CL1);lg.addColorStop(.5,'#fbffe0');lg.addColorStop(.7,CL1);lg.addColorStop(1,'#1f6a1c');g.fillStyle='#04180b';g.fillRect(Math.min(x0,x1),y-h-5,Math.abs(x1-x0),h*2+10);g.fillStyle=lg;g.fillRect(Math.min(x0,x1),y-h,Math.abs(x1-x0),h*2)}
+   else if(q.st=='line'){blade(q.ax-cam,q.ay,q.bx-cam,q.by,q.r*1.5,col,k)}
+   else if(q.st=='block')stackBlock(m,GY,w,34,q.n,1-CL((u-.5)/.4,0,1));
+   else if(q.st=='topple'){for(let i=0;i<6;i++){const r=eIn(u/.09);stackBlock(lerp(q.px,q.px+q.s*(44+i*48),r)-cam,lerp(GY-i*34,GY-(i%2)*8,r),44,34,i+1,a)}}
+   else if(q.st=='bit'){g.globalAlpha=a;const lg=g.createLinearGradient(0,v[2],0,GY);lg.addColorStop(0,'rgba(160,255,60,.25)');lg.addColorStop(1,'rgba(235,255,170,.95)');g.fillStyle=lg;g.fillRect(m-w*(.35+.6*a),v[2]-10,w*(.7+1.2*a),GY-v[2]+12);g.fillStyle='#fff';g.fillRect(m-w*.3*a,v[2]-10,w*.6*a,GY-v[2]+12)}}
+  g.restore()}
+ // 桁の戦場：8つの桁と、いまの値
+ const b=VX.bits;if(b){const w=(v[1]-v[0])/8;g.save();g.textAlign='center';for(let i=0;i<8;i++){const x=v[0]-cam+w*i,on=b.v>>(7-i)&1;g.fillStyle=on?'rgba(190,255,70,.18)':'rgba(255,255,255,.04)';g.fillRect(x+2,96,w-4,40);g.strokeStyle=on?CL1:'rgba(255,255,255,.3)';g.lineWidth=on?2:1;g.strokeRect(x+3,97,w-6,38);g.font='bold 30px Courier New,monospace';g.fillStyle=on?'#f4ffd0':'rgba(255,255,255,.45)';g.fillText(on?'1':'0',x+w/2,126)}g.font='bold 12px Courier New,monospace';g.fillStyle=CL1;g.fillText(b.v+(b.v<255?'':'  OVERFLOW'),W/2,152);g.restore()}
+}
+function glob(x,y,r,al){g.save();g.globalAlpha*=al;g.fillStyle='#04180b';g.beginPath();g.arc(x,y,r+2.4,0,TAU);g.fill();g.fillStyle='#4fb52c';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.fillStyle=CL1;g.beginPath();g.arc(x-r*.12,y-r*.16,r*.74,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(x-r*.36,y-r*.42,r*.26,r*.16,-.6,0,TAU);g.fill();g.restore()}
+function drawSl(){for(const q of VX.sl)if(q.t>=0)blade(q.x0-cam,q.y0,q.x1-cam,q.y1,q.w,q.col,CL(q.t/q.d,0,1))}
+
+// =====================================================================
+// 4. 本体：頭が杯になった、白磁の器の像（第3形態は、器が割れて中身だけが像の形を保つ）
+// =====================================================================
+const CRK=[[[-18,-184],[-6,-172],[-14,-158],[-4,-146],[-9,-132]],[[11,-238],[5,-227],[12,-217],[7,-206]],[[20,-176],[9,-166],[16,-150],[8,-138]],[[34,-262],[25,-254],[29,-245]],[[-42,-262],[-30,-253],[-32,-245]]];
+function headPos(e){const c=e.of;return[e.x+c.f*c.tilt*150,GY-22-262*1.04]}
+function armTo(sx,sy,hx,hy,bd,liq){const l=72,dx=hx-sx,dy=hy-sy,D=Math.min(Math.hypot(dx,dy)||1,l*2-1),h=Math.sqrt(Math.max(0,l*l-D*D/4)),a=Math.atan2(dy,dx);bd*=hy<-185?1:CL((Math.abs(hx)-52)/26,-1,1);const ex=sx+Math.cos(a)*D/2-Math.sin(a)*h*bd,ey=sy+Math.sin(a)*D/2+Math.cos(a)*h*bd,wx=sx+Math.cos(a)*D,wy=sy+Math.sin(a)*D,OL=liq?CL1:'#2b3f37';
+ // 袖から滴る液体
+ g.save();for(let i=0;i<5;i++){const u=i/4,x=lerp(ex,wx,u*.8),y=lerp(ey,wy,u*.8),L=(46-Math.abs(i-1.5)*12)*(1+.12*Math.sin(T*3+i*1.7+sx));g.beginPath();g.moveTo(x-5,y);g.quadraticCurveTo(x-2+Math.sin(T*2.4+i)*3,y+L*.6,x+Math.sin(T*2.4+i)*4,y+L);g.quadraticCurveTo(x+3,y+L*.5,x+6,y);g.closePath();g.fillStyle=i%2?'#3b9a24':CL1;g.globalAlpha=.9;g.fill()}g.restore();
+ const pth=()=>{g.beginPath();g.moveTo(sx,sy);g.quadraticCurveTo(lerp(sx,ex,.7),lerp(sy,ey,.7),ex,ey);g.quadraticCurveTo(lerp(ex,wx,.3),lerp(ey,wy,.3),wx,wy)};g.lineCap='round';g.lineJoin='round';pth();g.strokeStyle=OL;g.lineWidth=11.5;g.stroke();pth();g.strokeStyle=liq?'#14521f':'#f1f0ea';g.lineWidth=8.4;g.stroke();if(!liq){g.save();g.translate(0,2);pth();g.strokeStyle='rgba(110,135,125,.45)';g.lineWidth=2.6;g.stroke();g.restore()}
+ const b=Math.atan2(wy-ey,wx-ex);g.save();g.translate(wx,wy);g.rotate(b);g.strokeStyle=OL;g.lineWidth=1.3;g.fillStyle=liq?'#1d6a22':'#f8f6f0';for(let i=0;i<4;i++){const y=-4.6+i*3.1;g.beginPath();g.moveTo(10,y-1.4);g.quadraticCurveTo(24,y-3+(i-1.5)*3,37-Math.abs(i-1.3)*4,y+(i-1.5)*4.4);g.quadraticCurveTo(24,y+1.6+(i-1.5)*3,10,y+1.6);g.closePath();g.fill();g.stroke()}g.beginPath();g.moveTo(4,4);g.quadraticCurveTo(13,13,22,12);g.quadraticCurveTo(14,8,12,2);g.fill();g.stroke();g.beginPath();g.moveTo(-3,-4.4);g.quadraticCurveTo(8,-8,13,-5);g.lineTo(13,5);g.quadraticCurveTo(6,7,-3,4.4);g.closePath();g.fill();g.stroke();g.fillStyle='#d8b34a';g.fillRect(-7,-5.6,4.5,11.2);g.restore()}
+const ARM={idle:[[94,-96],[-92,-90]],pour:[[52,-258],[-62,-120]],raise:[[84,-272],[-86,-268]],down:[[104,-62],[-104,-66]],wide:[[146,-190],[-146,-190]],hug:[[14,-142],[-12,-136]],side:[[150,-120],[-84,-84]],hang:[[48,-62],[-50,-60]]};
+function drawVessel(c,o){o=o||{};const liq=o.liq||0,mem=o.mem==null?c.mem/255:o.mem,ck=o.ck==null?(c.ph==1?.2+(1-(c.hr||1))*1.2:1):o.ck,t=T,GO='#e0b84c',OL=liq?CL1:'#2b3f37',sway=-CL((o.vx||0)*.09,-26,26);
+ g.save();g.scale(1.04,1.04);g.lineJoin='round';g.lineCap='round';
+ // 光輪：16 進の数字がまわる
+ g.save();g.translate(0,-212);g.strokeStyle='rgba(20,30,20,.7)';g.lineWidth=7;g.beginPath();g.arc(0,0,92,0,TAU);g.stroke();g.strokeStyle=liq?CL1:GO;g.lineWidth=2.6;g.beginPath();g.arc(0,0,94,0,TAU);g.stroke();g.lineWidth=1.2;g.beginPath();g.arc(0,0,74,0,TAU);g.stroke();g.font='bold 11px Courier New,monospace';g.textAlign='center';const lit=Math.floor(CL(mem,0,.999)*16);for(let i=0;i<16;i++){const a=i*TAU/16-PI/2+t*.12*(c.f||1);g.save();g.scale(c.f||1,1);g.translate(Math.cos(a)*84,Math.sin(a)*84);g.rotate(a+PI/2);g.fillStyle=i<=lit?(liq?'#fff':'#fff3c0'):'rgba(224,184,76,.4)';g.fillText('0123456789ABCDEF'[i],0,4);g.restore();if(i%2==0){const b=a+TAU/32;g.beginPath();g.moveTo(Math.cos(b)*97,Math.sin(b)*97);g.lineTo(Math.cos(b)*(i%4?108:120),Math.sin(b)*(i%4?108:120));g.lineWidth=i%4?2:3.2;g.stroke()}}g.restore();
+ // 杯から背中へ流れ落ちる液体（長い髪のように見える）
+ if(!o.dry)for(let j=0;j<10;j++){const s=j%2?1:-1,b=j>>1,x0=s*(56-b*9),L=250-b*26+Math.sin(t*1.3+j)*10,k1=Math.sin(t*1.9+j*1.3)*8+sway,ww=8-b*.7;g.beginPath();g.moveTo(x0-ww,-262);g.bezierCurveTo(x0+s*20,-246,x0+s*(10-b*2)+k1*.4,-262+L*.5,x0+s*(4+b*2)+k1,-262+L);g.bezierCurveTo(x0-s*6+k1*.4,-262+L*.55,x0+s*3,-230,x0+ww,-260);g.closePath();const lg=g.createLinearGradient(0,-262,0,-262+L);lg.addColorStop(0,b%2?'#8fd42e':CL1);lg.addColorStop(.7,b%2?'#2c7d22':'#4fae2a');lg.addColorStop(1,'rgba(20,80,24,.25)');g.fillStyle=lg;g.fill();if(j<4){const dy=(t*.8+j*.29)%1;glob(x0+s*4+k1,-262+L+dy*14,3.6*(1-dy*.4),1-dy)}}
+ const A=c.arm;armTo(-24,-183,A[1][0],A[1][1],-1,liq);
+ // 衣：腰から下は、流れ落ちる液体そのもの
+ const hem=[];for(let i=0;i<=12;i++){const u=i/6-1;hem.push([u*80+sway*(.7+.3*Math.abs(u))+Math.sin(t*2.1+i*.8)*4,(i%2?20:2)-Math.abs(u)*Math.abs(u)*16+Math.sin(t*3+i)*2])}
+ g.beginPath();g.moveTo(-14,-134);g.bezierCurveTo(-24,-96,-40,-46,hem[0][0],hem[0][1]);for(let i=1;i<=12;i++){const a=hem[i-1],b=hem[i];g.quadraticCurveTo((a[0]+b[0])/2,Math.max(a[1],b[1])+3,b[0],b[1])}g.bezierCurveTo(40,-46,24,-96,14,-134);g.closePath();{const lg=g.createLinearGradient(0,-134,0,18);if(liq){lg.addColorStop(0,'#14521f');lg.addColorStop(.6,'#0c3416');lg.addColorStop(1,'#5fc02c')}else{lg.addColorStop(0,'#f6f4ee');lg.addColorStop(.2,'#e9f2d6');lg.addColorStop(.46,'#b4e84a');lg.addColorStop(.78,'#46a028');lg.addColorStop(1,'#0f4a1c')}g.fillStyle=lg}g.fill();g.strokeStyle=OL;g.lineWidth=2;g.stroke();
+ for(let i=1;i<12;i+=1){if(i==6)continue;const h=hem[i],u=i/6-1;g.beginPath();g.moveTo(u*11,-128);g.bezierCurveTo(u*22,-90,u*44,-44,h[0],h[1]-6);g.strokeStyle=i%2?'rgba(8,50,20,.45)':'rgba(255,255,255,.5)';g.lineWidth=i%2?1.8:1.4;g.stroke()}
+ // 衣の窓：中身の量
+ g.save();g.beginPath();g.ellipse(0,-66,23,35,0,0,TAU);g.fillStyle='#04120a';g.fill();g.clip();const ly=lerp(-30,-102,CL(mem,0,1)),l3=g.createLinearGradient(0,ly,0,-30);l3.addColorStop(0,'#fbffd8');l3.addColorStop(.14,CL1);l3.addColorStop(1,'#1f6a1c');g.fillStyle=l3;g.beginPath();g.moveTo(-26,-26);for(let i=0;i<=8;i++)g.lineTo(-26+i*6.5,ly+Math.sin(i*1.1+t*5)*2);g.lineTo(26,-26);g.fill();g.restore();g.strokeStyle='#241a04';g.lineWidth=5;g.beginPath();g.ellipse(0,-66,23,35,0,0,TAU);g.stroke();g.strokeStyle=liq?'#eaffa0':GO;g.lineWidth=2.6;g.stroke();
+ if(!o.quiet){const n=Math.round(CL(mem,0,1)*255);g.save();g.scale(c.f,1);g.font='bold 20px Courier New,monospace';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#04180b';const s=('00'+n.toString(16).toUpperCase()).slice(-2);g.strokeText(s,0,-60);g.fillStyle='#fff';g.fillText(s,0,-60);g.restore()}
+ // 胴・首
+ g.beginPath();g.moveTo(-14,-130);g.bezierCurveTo(-12,-146,-23,-160,-22,-172);g.quadraticCurveTo(-34,-184,-24,-192);g.quadraticCurveTo(-10,-194,-6,-200);g.lineTo(-5,-212);g.lineTo(6,-212);g.lineTo(6,-200);g.quadraticCurveTo(10,-194,24,-192);g.quadraticCurveTo(34,-184,22,-172);g.bezierCurveTo(23,-160,12,-146,14,-130);g.closePath();{const lg=g.createLinearGradient(-28,0,30,0);if(liq){lg.addColorStop(0,'#1a5f22');lg.addColorStop(.5,'#0c3416');lg.addColorStop(1,'#2f8a22')}else{lg.addColorStop(0,'#cdd6d1');lg.addColorStop(.36,'#ffffff');lg.addColorStop(1,'#93a49c')}g.fillStyle=lg}g.fill();g.strokeStyle=OL;g.lineWidth=1.8;g.stroke();
+ g.strokeStyle=liq?'#eaffa0':GO;g.lineWidth=3;g.beginPath();g.moveTo(-14,-131);g.quadraticCurveTo(0,-125,14,-131);g.stroke();g.lineWidth=1.8;g.beginPath();g.moveTo(-23,-188);g.quadraticCurveTo(0,-164,23,-188);g.moveTo(0,-176);g.lineTo(0,-133);g.stroke();
+ // 頭：面と、冠のように載った大きな杯
+ g.save();g.translate(0,-206);g.rotate(o.nod||0);g.translate(0,206);
+ g.beginPath();g.moveTo(-13,-240);g.bezierCurveTo(-17,-222,-10,-210,2,-201);g.bezierCurveTo(14,-210,19,-222,16,-240);g.closePath();{const lg=g.createLinearGradient(-14,0,18,0);if(liq){lg.addColorStop(0,'#1a5f22');lg.addColorStop(1,'#0f4218')}else{lg.addColorStop(0,'#d3dbd6');lg.addColorStop(.5,'#ffffff');lg.addColorStop(1,'#b4c0ba')}g.fillStyle=lg}g.fill();g.strokeStyle=OL;g.lineWidth=1.6;g.stroke();
+ g.strokeStyle=liq?'#fff':'#22332b';g.lineWidth=1.9;g.beginPath();g.moveTo(-7,-225);g.quadraticCurveTo(-3,-221.5,1,-224.5);g.moveTo(6,-224.5);g.quadraticCurveTo(10,-221.5,14,-225);g.stroke();
+ // 涙
+ {const L=(c.ph>1||liq?17:9)+Math.sin(t*2)*2;g.strokeStyle=CL1;g.lineWidth=2.1;g.beginPath();g.moveTo(-3,-221);g.lineTo(-3,-221+L);g.moveTo(10,-221);g.lineTo(9.6,-221+L);g.stroke()}
+ g.beginPath();g.moveTo(-14,-238);g.quadraticCurveTo(-44,-242,-58,-263);g.lineTo(60,-263);g.quadraticCurveTo(46,-242,17,-238);g.quadraticCurveTo(1,-233,-14,-238);g.closePath();{const lg=g.createLinearGradient(-58,0,60,0);if(liq){lg.addColorStop(0,'#46a828');lg.addColorStop(.5,'#0f4a1c');lg.addColorStop(1,'#2f8a22')}else{lg.addColorStop(0,'#c3ccc7');lg.addColorStop(.34,'#ffffff');lg.addColorStop(1,'#7f918a')}g.fillStyle=lg}g.fill();g.strokeStyle=OL;g.lineWidth=1.8;g.stroke();g.strokeStyle=liq?'#eaffa0':GO;g.lineWidth=2;g.beginPath();g.moveTo(-34,-246);g.quadraticCurveTo(1,-239,36,-246);g.stroke();
+ if(!o.dry){g.fillStyle=CL1;g.beginPath();g.moveTo(-58,-263);for(let i=0;i<=14;i++){const u=i/14;g.lineTo(-58+u*118,-264-Math.sin(u*PI)*(6+mem*14)+Math.sin(u*14+t*7)*1.6)}g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(-18,-268-mem*9,14,2.3,-.08,0,TAU);g.fill()}
+ g.strokeStyle='#241a04';g.lineWidth=5.4;g.beginPath();g.moveTo(-59,-263);g.quadraticCurveTo(1,-250,61,-263);g.stroke();g.strokeStyle=liq?'#eaffa0':GO;g.lineWidth=3;g.stroke();g.restore();
+ // ひび（継いだ後は金）
+ if(!liq&&ck>0){const N=Math.min(CRK.length,Math.ceil(ck*CRK.length));for(let i=0;i<N;i++){const L=CRK[i],u=CL(ck*CRK.length-i,0,1),m=1+Math.ceil((L.length-1)*u);const go=()=>{g.beginPath();for(let k=0;k<m;k++)k?g.lineTo(L[k][0],L[k][1]):g.moveTo(L[k][0],L[k][1]);g.stroke()};g.strokeStyle=o.gold?'#7a5a10':'#0a1a10';g.lineWidth=3.4;go();g.strokeStyle=o.gold?'#ffd866':CL1;g.lineWidth=o.gold?2:1.5;go()}}
+ // 割れた磁器の破片が、中身の周りを漂う
+ if(liq&&!o.quiet)for(let i=0;i<11;i++){const a=t*(.4+hs(i)*.3)+i*TAU/11,r=70+hs(i*3)*44,x=Math.cos(a)*r,y=-150+Math.sin(a*.9+i)*92,fr=Math.sin(a)>0;g.save();g.translate(x,y);g.rotate(a*1.7);g.globalAlpha*=fr?1:.5;g.fillStyle=fr?'#ffffff':'#a9b5b0';g.strokeStyle='#2b3f37';g.lineWidth=1.2;const z=.7+hs(i*9)*.7;g.scale(z,z);g.beginPath();g.moveTo(-13,-3);g.lineTo(4,-11);g.lineTo(13,2);g.lineTo(-2,9);g.closePath();g.fill();g.stroke();g.strokeStyle=GO;g.beginPath();g.moveTo(-9,-3);g.lineTo(6,-7);g.stroke();g.restore()}
+ armTo(24,-183,A[0][0],A[0][1],1,liq);
+ if(o.fl>0){g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(0,-140,44,120,0,0,TAU);g.fill()}
+ g.restore()}
+
+// ---------- 雫（あふれた値）。放っておくと合体して桁が上がる ----------
+function drawBlob(e){const b=e.ofB,x=e.x-cam,r=b.r*(b.in<1?eOut(b.in):1),sq=b.sq||0,wb=Math.sin(T*7+b.sd)*.05,y=e.y,sx=1+sq*.32+wb,sy=1-sq*.36-wb;g.save();g.globalAlpha=1;if(y>GY-90){g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(x,GY+3,r*1.05,4,0,0,TAU);g.fill()}
+ g.translate(x,y);g.scale(sx,sy);const body=k=>{g.beginPath();g.moveTo(0,-r*2.15*k);g.bezierCurveTo(r*.42*k,-r*1.62*k,r*1.08*k,-r*1.1,r*1.02*k,-r*.6);g.bezierCurveTo(r*.98*k,r*.08,-r*.98*k,r*.08,-r*1.02*k,-r*.6);g.bezierCurveTo(-r*1.08*k,-r*1.1,-r*.42*k,-r*1.62*k,0,-r*2.15*k);g.closePath()};
+ body(1.1);g.fillStyle=e.fl>0?'#fff':b.ht>0?'#fff':'#04180b';g.fill();body(1);const c=['#7fd63a','#c8f53c','#ffe95a'][b.sz-1];g.fillStyle=e.fl>0?'#fff':['#2c7d22','#4a9a24','#a8861c'][b.sz-1];g.fill();g.save();g.clip();g.fillStyle=c;g.beginPath();g.ellipse(-r*.16,-r*.86,r*.86,r*.82,0,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(-r*.42,-r*1.16,r*.2,r*.32,.5,0,TAU);g.fill();g.restore();
+ g.fillStyle='#062010';g.font=`bold ${Math.round(r*.95)}px Courier New,monospace`;g.textAlign='center';g.fillText(['1','2','4'][b.sz-1],r*.1,-r*.42);g.restore()}
+
+// =====================================================================
+// 5. 生成・AI
+// =====================================================================
+function ofInit(e){e.of={ph:1,t:0,f:-1,mem:18,arm:ARM.idle.map(a=>a.slice()),an:'idle',ak:7,tilt:0,tl:0,hr:1,atk:null,bt:1.5,bag:[],last:'',n:0,tr:null,fr:null,frDone:0,open:0,st:'',spn:2,lift:0,bar:null,ovf:0,cb:0,cbT:0,vx:0,px:e.x};
+ e.noCt=1;e.w=OF_D.w;e.h=OF_D.h;e.y=GY;e.x=P.x+250}
+const _gs=godSpawn;godSpawn=function(i){const e=_gs.apply(this,arguments);try{if(GODS[i]&&GODS[i].id=='overflow'&&e){resetVX();purge();ofInit(e)}}catch(x){console.error('v115 spawn',x)}return e};
+const _gai=godAI;godAI=function(e,dt){if(isOf(e)){xs(()=>ofAI(e,dt),'ai');return}return _gai.apply(this,arguments)};
+function floorOf(e){const c=e.of;if(!c)return 0;return c.ph==1?e.mhp*CFG.P2:c.ph==2?e.mhp*CFG.P3:!c.frDone?e.mhp*CFG.FREE.at:0}
+const sgn=v=>v<0?-1:1,busyP=()=>P.um||P.js||P.ucin>0||P.iai||P.ult>0;
+const arm=(c,n,k)=>{c.an=n;c.ak=k||9};
+function bodyTick(e,dt){const c=e.of,A=ARM[c.an]||ARM.idle,k=1-Math.exp(-c.ak*dt);for(let i=0;i<2;i++)for(let j=0;j<2;j++)c.arm[i][j]+=(A[i][j]+(j?Math.sin(T*1.8+i*2)*4:0)-c.arm[i][j])*k;c.tilt+=(c.tl-c.tilt)*(1-Math.exp(-6*dt));c.hr=e.hp/e.mhp;c.vx+=((e.x-c.px)/Math.max(dt,.001)-c.vx)*Math.min(1,dt*8);c.px=e.x;if(c.cbT>0&&(c.cbT-=dt)<=0)c.cb=0}
+function moveTo(e,x,d){e.of.mv={x0:e.x,x1:x,t:0,d:d||.5}}
+function ofAI(e,dt){const c=e.of;c.t+=dt;bodyTick(e,dt);if(c.mv){const m=c.mv;m.t+=dt;e.x=lerp(m.x0,m.x1,sm(m.t/m.d));if(m.t>=m.d)c.mv=null}
+ if(e.it>0){godIntro(e,dt);e.inv=1;const k=3.6-e.it;e.x=clampV(P.x+230,170);c.px=e.x;c.mem=18*sm((k-1)/1.6);c.rise=sm(k/1.5);if(k>1.7&&!c.i1){c.i1=1;c.tl=.07;sSplash(1);shake=12}if(k>2.4)c.tl=0;return}
+ c.rise=1;
+ if(c.tr){e.inv=1;trTick(e,dt);return}
+ if(c.fr){frTick(e,dt);return}
+ e.inv=0;if(e.hp<floorOf(e))e.hp=floorOf(e);const r=e.hp/e.mhp;
+ const brk0=()=>{e.st=0;e.mk=0;c.st='';if(e.brkT>0){e.brkT=0;e.brk=0}},go=th=>r<=th+1e-4&&(!c.atk||e.st>0);
+ if(c.ph==1&&go(CFG.P2)){stopAtk(e,1);brk0();startTr(e,2);return}
+ if(c.ph==2&&go(CFG.P3)){stopAtk(e,1);brk0();startTr(e,3);return}
+ if(c.ph==3&&!c.frDone&&r<=CFG.FREE.at+1e-4&&!busyP()&&(!c.atk||e.st>0)){stopAtk(e,1);brk0();startFree(e);return}
+ if(e.st>0||e.mk>0){if(c.atk)stopAtk(e,1);arm(c,'hang',8);c.tl=.1;c.st=c.st||'brk';return}
+ if(c.st){c.st='';arm(c,'idle',7);c.tl=0;c.bt=.5}
+ // 容量：何もしなくても少しずつ増え、雫が多いほど速く増える。255 を超えると 0 に戻り、あふれた分が押し寄せる
+ let n=0,wt=0;for(const o of E)if(o.ofB&&!o.dead){n++;wt+=o.ofB.sz}c.nb=n;c.mem=CL(c.mem+(CFG.MEM.base+wt*CFG.MEM.per)*dt,0,256);
+ c.spn-=dt;if(c.spn<=0){c.spn=CFG.SPN[c.ph-1];if(n<CFG.CAP[c.ph-1])drip(e)}
+ if(!c.atk){const dx=P.x-e.x,ad=Math.abs(dx);if(!c.mv){c.f=sgn(dx);const sp0=c.ph==1?70:95;if(ad>250)e.x+=sgn(dx)*sp0*dt;else if(ad<130)e.x-=sgn(dx)*sp0*dt;e.x=clampV(e.x,165)}
+  if(c.mem>=255){begin(e,'flood');return}
+  c.bt-=(P.inv>.95?.35:1)*dt*(e.spd||1);if(c.bt<=0)choose(e)}
+ if(c.atk)runAtk(e,dt)}
+const BAG=[['pour','palm','spill','sweep','pour','palm','sweep'],['geyser','jets','stack','clap','spill','jets','palm','stack'],['bits','wwave','wjet','clap','geyser','bits','stack','wwave','wjet']];
+function choose(e){const c=e.of;c.n++;if(!c.bag.length){const L=BAG[c.ph-1].slice();if(c.n>1||c.ph>1)L.sort(()=>Math.random()-.5);if(L[0]==c.last)L.push(L.shift());c.bag=L}let k=c.bag.shift();if(c.nx){k=c.nx;c.nx=null}begin(e,k)}
+function begin(e,k,o){const c=e.of;c.last=k;const a=MK[k](e,o||{});a.t=0;a.k=k;a.i=0;a.q=(a.q||[]).sort((x,y)=>x[0]-y[0]);c.atk=a;return a}
+function runAtk(e,dt){const c=e.of,a=c.atk;dt*=CFG.SPD[e.dfc||0];a.t+=dt;while(a.i<a.q.length&&a.t>=a.q[a.i][0]){const f=a.q[a.i++][1];xs(f,'atk:'+a.k);if(c.atk!==a)return}if(c.atk===a&&a.t>=a.dur)stopAtk(e,0)}
+function stopAtk(e,cancel){const c=e.of,a=c.atk;if(cancel){hzCut();VX.hz=VX.hz.filter(q=>q.dl<=0);VX.bits=null}if(!a)return;c.atk=null;if(a.end)xs(()=>a.end(cancel),'end');arm(c,'idle',6);c.tl=0;c.bt=CFG.GAP[c.ph-1]*(e.dfc==2?.8:e.dfc==1?.9:1)}
+
+// ---------- 雫 ----------
+const BR=[17,25,34],BHP=[1.6,4.5,9];
+function blob(x,y,sz,o){sz=sz||1;const c=ofBoss();const e=Object.assign({k:'ofb',bk:'ofb',boss:0,x,y:y==null?GY:y,w:BR[sz-1]*2,h:BR[sz-1]*2,hp:BHP[sz-1],mhp:BHP[sz-1],sp:0,c:CL1,fl:0,st:0,mk:0,slw:0,dead:0,pts:30*sz,heavy:0,noCt:1,ofB:{sz,r:BR[sz-1],sd:Math.random()*9,in:0,hy:GY-(y==null?GY:y),vy:0,cd:rnd(.8,1.7),ph:'sit',sq:0,ht:0}},o||{});E.push(e);return e}
+const nBlob=()=>{let n=0;for(const o of E)if(o.ofB&&!o.dead)n++;return n};
+function drop1(x,sz,y){const c=ofBoss();if(!c||nBlob()>=CFG.CAP[c.of.ph-1]+2)return;c.of.mem=Math.min(256,c.of.mem+CFG.MEM.add);const v=vis();return blob(CL(x,v[0]+24,v[1]-24),y,sz)}
+function drip(e){const h=headPos(e);drop1(h[0]+pick1([-1,1])*rnd(52,78),1,h[1]+20);sBlip(.5)}
+function blobTick(dt){const e=ofBoss(),fr=e&&e.of.fr,calm=!e||fr||e.of.tr||e.it>0||e.st>0,L=E.filter(o=>o.ofB&&!o.dead);
+ for(const o of L){const b=o.ofB;b.in=Math.min(1,b.in+dt*4);b.ht=Math.max(0,b.ht-dt);if(o.gvm||(b.ly!=null&&Math.abs(o.y-b.ly)>6&&b.hy<1)){b.ly=o.y;b.hy=Math.max(0,GY-o.y);b.vy=0;b.ph='air';if(o.gvm)continue}
+  if(b.flo){o.x=b.fx+Math.sin(T*2.2+b.sd)*5;o.y=b.fy+Math.sin(T*3+b.sd*2)*4;b.sq=Math.sin(T*5+b.sd)*.2;b.ly=o.y;continue}
+  if(b.hy>0||b.vy>0){b.ph='air';b.vy-=1500*dt;b.hy+=b.vy*dt;o.x+=(b.hx||0)*dt;b.sq=-CL(Math.abs(b.vy)/900,0,.5);
+   if(b.hop&&!b.hit&&!calm&&P.hp>0&&Math.abs(P.x-o.x)<b.r+8&&P.y>GY-b.hy-b.r*1.7&&P.y-48<GY-b.hy){b.hit=1;hitP(CFG.DMG.blob[b.sz-1],o.x)}
+   if(b.hy<=0){b.hy=0;b.vy=0;b.hx=0;b.hop=0;b.ph='sit';b.sq=.9;b.cd=rnd(1,2)/(1+(e?(e.of.ph-1)*.15:0));sBlip(.25,.7);sp(o.x,GY-2,CL1,3,{v:120})}}
+  else{b.sq+=(0-b.sq)*Math.min(1,dt*7);if(!calm&&!(o.st>0)&&!(o.mk>0)){b.cd-=dt*(o.slw>0?.4:1);if(b.cd<.4){b.sq=CL((.4-b.cd)*2.6,0,1);b.ht=b.cd<.12?.05:0}if(b.cd<=0){const d=P.x-o.x;b.hop=1;b.hit=0;b.vy=430;b.hx=sgn(d)*Math.min(Math.abs(d)*1.7,190);b.hy=.1}}}
+  o.y=GY-b.hy;b.ly=o.y}
+ // 合体：近くで止まっている同士は、くっついて桁が上がる（1→2→4）
+ if(!calm)for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.dead||b.dead||a.ofB.sz!=b.ofB.sz||a.ofB.sz>2||a.ofB.hy>0||b.ofB.hy>0||a.ofB.in<1||b.ofB.in<1)continue;const d=b.x-a.x;if(Math.abs(d)<a.ofB.r+b.ofB.r+34){a.x+=sgn(d)*46*dt;b.x-=sgn(d)*46*dt;if(Math.abs(d)<a.ofB.r*.9){b.dead=1;b.mg=1;a.dead=1;a.mg=1;const n=blob((a.x+b.x)/2,GY,a.ofB.sz+1);n.ofB.sq=1;n.ofB.in=.5;sBlip(.7,.5);sp(n.x,GY-20,'#fff',8,{v:220})}}}
+ if(L.some(o=>o.mg)||E.some(o=>o.mg))E=E.filter(o=>!o.mg)}
+// 雫を倒すと「解放」：容量が減り、その分がボスへ返る。回復アイテム・連撃オーラは出さない（倒し放題で強くなりすぎないように）
+const _hit=hit;hit=function(e,d,dir){if(!(e&&e.ofB))return _hit.apply(this,arguments);if(e.dead)return;const dr=drop,ch=chain,u0=P?P.ug:0,h0=hst;try{drop=()=>{};chain=()=>{};_hit.apply(this,arguments)}finally{drop=dr;chain=ch}
+ if(P&&P.ug>u0)P.ug=Math.min(P.ug,u0+(e.dead?1.6:.5));hst=Math.min(hst,Math.max(h0,.022));if(e.dead&&!e.fre){e.fre=1;xs(()=>freed(e),'free')}};
+function freed(o){const e=ofBoss(),s=o.ofB.sz;sPop(e?e.of.cb:0);sp(o.x,o.y-o.ofB.r,CL1,8+s*4,{v:300+s*60});if(!e)return;const c=e.of;c.cb++;c.cbT=1.4;c.mem=Math.max(0,c.mem-CFG.MEM.free*s);VX.rt.push({x:o.x,y:o.y-o.ofB.r,t:0,s});
+ if(c.fr){c.fr.left=Math.max(0,c.fr.left-1);return}if(e.inv||c.tr)return;const dm=e.mhp*CFG.FREED*s*(c.open>0?CFG.OPEN:1),fl=floorOf(e);const v=Math.min(dm,e.hp-Math.max(fl,1));if(v>0){e.hp-=v;e.hdT=T}}
+function purge(){try{if(typeof E!='undefined'&&E)E=E.filter(o=>!(o&&o.ofB))}catch(x){}}
+
+// ---------- 技 ----------
+const MK={};
+const waves=(X,v0,o)=>{for(const d of[-1,1])hz(Object.assign({st:'wave',vx:d*v0,x0:X+d*60-24,x1:X+d*60+24,y0:GY-42,pre:.32,lk:.32,act:1.3,dmg:CFG.DMG.wave,sil:1,mute:1,sk:3},o||{}))};
+// 注ぐ：杯を傾け、自機の上から液体の柱を落とす。跡に雫が残る
+MK.pour=function(e){const c=e.of,q=[],n=e.hp/e.mhp<.84?4:3,D=.66;q.push([.02,()=>{arm(c,'pour',8);c.f=sgn(P.x-e.x);c.tl=.1}]);for(let i=0;i<n;i++)q.push([.2+i*D,()=>hz({st:'pour',pre:.84,lk:.4,act:.22,fd:.35,dmg:CFG.DMG.pour,snd:sSplash,trk:z=>{z.x0=P.x-42;z.x1=P.x+42},fire:z=>{const x=(z.x0+z.x1)/2;sp(x,GY-4,CL1,16,{v:360,u:200});if(i%2==0)drop1(x,1)}})]);return{dur:.2+n*D+.75,q}};
+// 掌：巨大な手が叩きつけ、左右へ波が走る（跳ぶ）
+MK.palm=function(e){const c=e.of,q=[],n=c.ph>1||e.hp/e.mhp<.84?2:1;for(let i=0;i<n;i++)q.push([.1+i*1.5,()=>{arm(c,'raise',8);hz({st:'palm',fl:i%2,pre:.92,lk:.46,act:.13,fd:.4,dmg:CFG.DMG.palm,sk:22,snd:sSlam,trk:z=>{z.x0=P.x-84;z.x1=P.x+84},fire:z=>{const X=(z.x0+z.x1)/2;arm(c,'down',40);hst=Math.max(hst,.05);waves(X,410);sp(X,GY-4,CL1,24,{v:420,u:200})}})}]);return{dur:.1+n*1.5+.35,q}};
+// 零れ：杯からあふれた塊が、間をあけて降り注ぐ。落ちた所に雫が残る
+MK.spill=function(e){const c=e.of,q=[],N=c.ph>1?8:6,D=112,b=P.x+rnd(-24,24);const L=[];for(let i=0;i<N;i++)L.push(i-((N-1)>>1));L.sort(()=>Math.random()-.5);q.push([.02,()=>{arm(c,'raise',7);c.tl=-.05}]);L.forEach((k,i)=>q.push([.25+i*.11,()=>{const h=headPos(e),x=b+k*D+rnd(-10,10);hz({st:'glob',sx:h[0],sy:h[1]-10,x0:x-33,x1:x+33,pre:1.0,lk:.3,act:.1,dmg:CFG.DMG.glob,mute:i>0,sk:4,vol:.5,snd:sSplash,fire:()=>{if(i%2==0)drop1(x,1)}})}]));return{dur:.25+N*.11+1.25,q}};
+// 掃く：長い腕が床を薙ぎ（跳ぶ）、返しは高い（跳ばない）か、もう一度低い
+MK.sweep=function(e){const c=e.of,q=[],s=pick1([-1,1]),L=[1,Math.random()<.5?0:1];q.push([.02,()=>{arm(c,'side',7);const v=vis();moveTo(e,clampV(s>0?v[0]+130:v[1]-130,130),.6);c.f=s}]);L.forEach((low,i)=>q.push([.3+i*1.15,()=>{const d=i?-s:s,v=vis(),x=d>0?v[0]-90:v[1]+90;hz({st:'arm',vx:d*760,x0:x-46,x1:x+46,y0:low?GY-42:GY-190,y1:low?GY+10:GY-62,pre:.78,lk:.25,act:(v[1]-v[0]+240)/760,fd:.12,dmg:CFG.DMG.sweep,sk:10,snd:sWhoosh})}]));return{dur:.3+L.length*1.15+1.1,q}};
+// 噴出：床が一つおきに噴き上がる
+MK.geyser=function(e){const c=e.of,q=[],N=c.ph>2?4:3,D=146,b=P.x+rnd(-20,20);q.push([.02,()=>arm(c,'down',7)]);for(let k=0;k<N;k++)q.push([.12+k*.78,()=>{for(let i=-5;i<=5;i++){const x=b+i*D+(k%2)*D/2;hz({st:'geyser',x0:x-38,x1:x+38,pre:.8,lk:.2,act:.2,fd:.35,dmg:CFG.DMG.geyser,mute:i!=0,sil:i!=0,sk:12,snd:sSplash,fire:()=>{if(!i&&k%2)drop1(x+D,1);sp(x,GY-4,CL1,5,{v:300,u:200})}})}}]);return{dur:.12+N*.78+.5,q}};
+// 漏洩：左右の壁から、高さの違う噴流が交互に吹き出す
+MK.jets=function(e){const c=e.of,q=[],n=c.ph>2||e.hp/e.mhp<.5?5:4,L=[];for(let i=0;i<n;i++)L.push(Math.random()<.55?1:0);if(L.every(x=>x==L[0]))L[1]^=1;q.push([.02,()=>arm(c,'wide',7)]);L.forEach((low,i)=>q.push([.2+i*.7,()=>hz({st:'jet',s:i%2?-1:1,x0:cam-3000,x1:cam+4000,y0:low?GY-40:GY-150,y1:low?GY+10:GY-62,pre:.84,lk:.24,act:.14,dmg:CFG.DMG.jet,sk:9,snd:sJet})]));return{dur:.2+n*.7+.7,q}};
+// 積み上げ：FRAME が自機の上へ積まれ、最後に塔ごと倒れる
+MK.stack=function(e){const c=e.of,q=[],n=4;q.push([.02,()=>arm(c,'raise',8)]);let px=0;for(let i=0;i<n;i++)q.push([.12+i*.46,()=>hz({st:'block',n:i+1,pre:.74,lk:.32,act:.1,fd:.7,dmg:CFG.DMG.block,sk:9,vol:.6,snd:sSlam,trk:z=>{z.x0=P.x-46;z.x1=P.x+46},fire:z=>{px=(z.x0+z.x1)/2}})]);
+ q.push([.12+n*.46+.42,()=>{const v=vis();px=CL(P.x+pick1([-1,1])*rnd(90,150),v[0]+60,v[1]-60);const s=sgn(P.x-px);arm(c,'side',9);hz({st:'topple',px,s,x0:s>0?px-44:px-330,x1:s>0?px+330:px+44,y0:GY-110,pre:1.0,lk:.3,act:.14,fd:.45,dmg:CFG.DMG.topple,sk:22,snd:sSlam})}]);return{dur:.12+n*.46+.42+1.5,q}};
+// 掌合：両手で挟む。外へ逃げると、衝撃の波が追ってくる
+MK.clap=function(e){const c=e.of,q=[];q.push([.02,()=>arm(c,'wide',9)],[.15,()=>hz({st:'clap',pre:1.0,lk:.42,act:.13,fd:.4,dmg:CFG.DMG.clap,sk:24,snd:sSlam,trk:z=>{z.x0=P.x-96;z.x1=P.x+96},fire:z=>{const X=(z.x0+z.x1)/2;arm(c,'hug',30);hst=Math.max(hst,.06);waves(X,390,{pre:.42,lk:.42});VX.flash=.25;drop1(X,1)}})]);return{dur:2.2,q}};
+// ---- 第3形態：端がつながる ----
+// 循環波：画面の端を越えた波が、反対側から戻ってくる
+MK.wwave=function(e){const c=e.of,q=[],s=pick1([-1,1]);q.push([.02,()=>arm(c,'wide',8)]);for(let i=0;i<2;i++)q.push([.15+i*1.5,()=>{const d=i?-s:s,v=vis(),x=d>0?v[0]-30:v[1]+30,V=470;hz({st:'wave',vx:d*V,wrap:1,x0:x-24,x1:x+24,y0:GY-42,pre:.75,lk:.2,act:(v[1]-v[0]+60)*2/V,fd:.12,dmg:CFG.DMG.wave,sk:6,snd:sSplash})}]);return{dur:4.0,q}};
+// 折り返す噴流：斜めに抜けた線が、反対側の端から続きとして入ってくる
+MK.wjet=function(e){const c=e.of,q=[],n=e.hp/e.mhp<.2?5:4;q.push([.02,()=>arm(c,'side',9)]);for(let i=0;i<n;i++)q.push([.15+i*.72,()=>{const v=vis(),w=v[1]-v[0],s=i%2?-1:1,sl=rnd(.3,.55)*s,mk0=(z,x,y)=>{z.ax=v[0]-20;z.ay=y+(z.ax-x)*sl;z.bx=v[1]+20;z.by=y+(z.bx-x)*sl;if(z.ay>GY+14){const u=(GY+14-z.by)/(z.ay-z.by);z.ax=z.bx+(z.ax-z.bx)*u;z.ay=GY+14}if(z.by>GY+14){const u=(GY+14-z.ay)/(z.by-z.ay);z.bx=z.ax+(z.bx-z.ax)*u;z.by=GY+14}};
+   for(const k of[0,1])hz({sh:'seg',st:'line',r:13,pre:.82,lk:.32,act:.12,fd:.4,dmg:CFG.DMG.line,mute:k,sil:k,sk:12,snd:sJet,trk:z=>mk0(z,P.x-(k?s*w:0),P.y-24),ax:-1e4,ay:0,bx:-1e4,by:1})}]);return{dur:.15+n*.72+.75,q}};
+// 桁：画面が 8 つの桁に分かれ、「1」の桁が撃たれる。撃たれるたびに 1 足され、繰り上がりで並びが変わる
+function bitSeq(n){// 隣へ動けば必ず「0」に届く並びだけを使う
+ for(let g0=0;g0<400;g0++){let v=(Math.random()*200|0)+24,ok=1;const L=[];for(let i=0;i<n&&ok;i++){const b=k=>v>>(7-k)&1;let z=0;for(let k=0;k<8;k++){if(!b(k))z++;if(b(k)&&!((k>0&&!b(k-1))||(k<7&&!b(k+1))))ok=0}if(z<3||z>5)ok=0;L.push(v);v=v+pick1([1,3,5,7,9,11,13])&255}if(ok)return L}return[0b10010010,0b01001001,0b10010010,0b01001010].slice(0,n)}
+MK.bits=function(e){const c=e.of,q=[],n=e.hp/e.mhp<.2?4:3,L=bitSeq(n);q.push([.02,()=>arm(c,'raise',7)]);L.forEach((v,i)=>q.push([.1+i*1.34,()=>{VX.bits={v};const s=vis(),w=(s[1]-s[0])/8;for(let k=0;k<8;k++)if(v>>(7-k)&1)hz({st:'bit',x0:s[0]+w*k+3,x1:s[0]+w*(k+1)-3,pre:1.18,lk:.25,act:.12,fd:.3,dmg:CFG.DMG.bit,mute:k>0&&(v>>(8-k)),sil:(v>>(8-k))>0,sk:16,snd:sSlam})}]));q.push([.1+n*1.34+.1,()=>{VX.bits=null}]);return{dur:.1+n*1.34+.35,q,end:()=>{VX.bits=null}}};
+// 桁あふれ：容量が 255 を超えた → 0 に戻り、あふれた分がすべて波になって押し寄せる
+MK.flood=function(e,o){const c=e.of,q=[],hd=o&&o.hard;c.ovf=1;q.push([.02,()=>{arm(c,'raise',9);VX.txt={s:'255 + 1 = 0',sub:'容量超過　― 波を跳べ ―',t:0,d:1.7,small:1};sAlarm();VX.red=1;for(const b of E)if(b.ofB&&!b.dead){b.dead=1;b.mg=1;sp(b.x,b.y-14,CL1,8,{v:260})}}],[1.0,()=>{c.mem=0;arm(c,'down',30);sBig();shake=Math.max(shake,30);VX.flash=.6}]);
+ const L=hd?[1,-1,1,-1]:[1,-1,1],s=pick1([-1,1]);L.forEach((d,i)=>q.push([.9+i*.82,()=>{const v=vis(),x=d*s>0?v[0]-40:v[1]+40,V=640;hz({st:'wave',big:1,vx:d*s*V,x0:x-26,x1:x+26,y0:GY-46,pre:.7,lk:.2,act:(v[1]-v[0]+130)/V,fd:.12,dmg:CFG.DMG.flood,sk:16,snd:sSplash})}]));
+ q.push([.9+L.length*.82+.35,()=>{for(let i=-2;i<=2;i++)hz({st:'geyser',x0:P.x+i*170-46,x1:P.x+i*170+46,pre:.95,lk:.2,act:.22,fd:.4,dmg:CFG.DMG.flood,mute:i!=0,sil:i!=0,sk:18,snd:sSplash})}]);return{dur:.9+L.length*.82+1.9,q,end:()=>{c.ovf=0;VX.red=0;c.mem=Math.min(c.mem,30)}}};
+
+// =====================================================================
+// 6. 形態変化・全解放（FREE ALL）
+// =====================================================================
+function barOf(c){if(!c.bar)c.bar={ph:1,show:0,fill:0,shat:null,hpd:1};return c.bar}
+function barShat(c,ph){const B=barOf(c);if(B.ph==ph&&!B.shat)B.shat={t:0,ph}}
+function barNext(c,ph){const B=barOf(c);B.ph=ph;B.fill=0;B.shat=null;B.hpd=1}
+function melt(){for(const b of E)if(b.ofB&&!b.dead){b.dead=1;b.mg=1;sp(b.x,b.y-14,CL1,8,{v:240})}}
+function startTr(e,k){const c=e.of;VX.hz=[];VX.sl=[];VX.bits=null;EB.length=0;const d=k==3?ofBgm('morph'):0;c.tr={k,t:k==3?-Math.min(1.4,d):0};e.inv=1;barShat(c,k-1);say(OF_D.nm,OF_D.l[k-1],2.3);if(k==2)ofBgm('p2');GT=0;moveTo(e,clampV(P.x+sgn(e.x-P.x)*230,140),.8);melt();c.f=sgn(P.x-e.x);arm(c,k==2?'hug':'hang',6)}
+function toForm(e,p){const c=e.of;c.tr=null;c.ph=p;e.ph2=p;barNext(c,p);e.inv=0;c.bt=.7;c.bag=[];c.mem=p==2?60:80;c.spn=1;arm(c,'idle',7);c.tl=0;c.nx=p==2?'jets':'bits';VX.txt={s:['','MEMORY LEAK','WRAPAROUND'][p-1],sub:['','器ガ、保タナイ','端ト端ガ、ツナガル'][p-1],t:0,d:1.7}}
+function trTick(e,dt){const c=e.of,q=c.tr;q.t+=dt;const t=q.t,on=(k,at,fn)=>{if(t>=at&&!q[k]){q[k]=1;fn()}};
+ if(q.k==2){on('a',.5,()=>{sCrack();shake=Math.max(shake,8)});on('b',1.1,()=>{sCrack();shake=Math.max(shake,12)});on('b2',1.6,()=>{sCrack();arm(c,'raise',5)});if(t>.4&&t<2.6){c.mem=lerp(40,255,sm((t-.4)/2.2));shake=Math.max(shake,2+t*2);if(Math.random()<dt*40)sp(e.x+rnd(-60,60),GY-rnd(40,240),Math.random()<.5?'#fff':CL1,2,{v:260})}
+  on('c',2.6,()=>{arm(c,'wide',30);sCrack();sBig();sSplash(1.4);VX.flash=.9;shake=Math.max(shake,34);hst=Math.max(hst,.1);for(let i=0;i<44;i++)sp(e.x+rnd(-50,50),GY-rnd(60,260),i%3?CL1:'#fff',1,{v:640});c.mem=60;for(const d of[-1,1])hz({st:'wave',vx:d*520,x0:e.x+d*70-20,x1:e.x+d*70+20,y0:GY-40,pre:.02,act:0,fd:.4,dmg:0,mute:1,sil:1})});
+  VX.tint=sm((t-2.6)/.6);if(t>=CFG.TR2){VX.tint=1;toForm(e,2)}return}
+ // II→III：数が 255 へ駆け上がり、0 に戻った瞬間に器が割れる。中身だけが像の形で残り、画面の端と端がつながる
+ on('a',.05,()=>{arm(c,'hug',5);sAlarm();c.cnt=0});if(t<3.0){c.mem=lerp(80,255,CL(t/2.9,0,1));shake=Math.max(shake,2+Math.max(0,t)*4);const n=Math.floor(t*(3+t*4));if(t>0&&n!=q.n){q.n=n;sMark(n);sp(e.x+rnd(-70,70),GY-rnd(40,260),'#fff',2,{v:300})}}
+ on('b',3.0,()=>{c.mem=0;hst=Math.max(hst,.18);VX.ink=.16;sCrack();sBig()});
+ on('c',3.2,()=>{c.liq=1;sSplash(1.6);sSlam(1.2);VX.flash=1;shake=Math.max(shake,44);for(let i=0;i<70;i++)sp(e.x+rnd(-50,50),GY-rnd(30,270),i%2?'#ffffff':CL1,1,{v:820});arm(c,'wide',26)});
+ on('d',3.5,()=>{VX.lk={x:CL(cam,-1e9,1e9)};sShakin(1.4,.8)});if(t<3.2)VX.wr=0;else VX.wr=eOut((t-3.2)/.8);c.mem=t>3.2?lerp(0,80,sm((t-3.4)/1.2)):c.mem;if(t>=CFG.TR3){VX.wr=1;toForm(e,3)}}
+// 全解放：画面いっぱいの雫を、255 になる前にすべて倒す（一撃で消える）
+function startFree(e){const c=e.of;VX.hz=[];VX.sl=[];VX.bits=null;EB.length=0;melt();c.frDone=1;const F=CFG.FREE,dfc=e.dfc||0,n=F.n;c.fr={st:'in',t:0,left:n*F.wv,n,wv:1,T:F.T[dfc]};e.inv=1;GT=0;c.mem=40;c.cb=0;arm(c,'raise',6);sAlarm();VX.txt=null;const v=vis();moveTo(e,(v[0]+v[1])/2,.7)}
+function frTick(e,dt){const c=e.of,q=c.fr;q.t+=dt;const v=vis();
+ const N=q.n,put=t0=>{while((q.k||0)<N&&t0>(q.k||0)*.028){const i=q.k||0;q.k=i+1;const row=(i+q.wv)%3,x=lerp(v[0]+46,v[1]-(v[1]-v[0])*.09-30,((i*5+q.wv*3)%N+.5)/N),y=[GY,GY-46,GY-92][row];const b=blob(x,y,1,{hp:.01,mhp:1,inv:q.st=='in'?1:0});b.ofB.flo=1;b.ofB.fx=x;b.ofB.fy=y;sMark(i+q.wv*3)}};
+ if(q.st=='in'){put(q.t-.35);
+  if(q.t>=1.5){q.st='go';q.t=0;e.hs=[e.w,e.h];e.w=1;e.h=1;for(const o of E)if(o.ofB)o.inv=0;sShakin(1.3)}}
+ else if(q.st=='go'){e.x0=e.x0==null?e.x:e.x0;c.mem=lerp(40,255,CL(q.t/q.T,0,1));let left=0;for(const o of E)if(o.ofB&&!o.dead)left++;if(q.nt!=null){put(q.t-q.nt);left=1}else if(!left&&q.wv<CFG.FREE.wv){q.wv++;q.k=0;q.nt=q.t+.12;left=1;sJet(.6);VX.flash=.25;shake=Math.max(shake,10)}if(q.nt!=null&&q.k>=N)q.nt=null;if(q.t>q.T*.7)VX.red=1;const bt=Math.floor(q.t*(q.t>q.T*.7?4:2));if(bt!=q.b){q.b=bt;sBeat(.7)}
+  e.y=GY-2000;if(!left){done(1);return}if(q.t>=q.T){done(0);return}}
+ else if(q.st=='win'){const t=q.t;if(t>=.45&&!q.a){q.a=1;c.mem=0;sBig();sCrack();VX.flash=1;hst=Math.max(hst,.14);shake=Math.max(shake,40);for(let i=0;i<50;i++)sp(e.x+rnd(-60,60),GY-rnd(30,270),i%2?CL1:'#fff',1,{v:700});const dm=e.mhp*CFG.FREE.dmg;e.hp=Math.max(e.mhp*.02,e.hp-dm);DN.push({x:e.x,y:GY-290,v:Math.round(dm),l:1.2,c:'#ffe95a'});VX.txt={s:'ALL FREED',sub:'空ニ、ナッタ　― 斬れ ―',t:0,d:1.7}}if(t>=.8){c.fr=null;e.inv=0;c.st='free';e.st=CFG.FREE.stun;c.open=e.st;arm(c,'hang',9)}}
+ function done(ok){e.y=GY;if(e.hs){e.w=e.hs[0];e.h=e.hs[1]}VX.red=0;if(ok){q.st='win';q.t=0;P.inv=Math.max(P.inv,.8);sShakin(1.6);arm(c,'hug',12)}else{c.fr=null;e.inv=0;melt();c.mem=255;begin(e,'flood',{hard:1})}}}
+
+const _hm=window.__hm78;window.__hm78=function(e,d){if(typeof _hm=='function')d=_hm(e,d);try{if(e&&e.of&&typeof d=='number'&&d>0){const c=e.of;if(c.open>0)d*=CFG.OPEN;const fl=floorOf(e);if(fl>0&&e.hp-d<fl)d=Math.max(0,e.hp-fl)}}catch(x){}return d};
+try{if(typeof enrBoss=='function'){const _eb=enrBoss;enrBoss=function(){const b=typeof BOSS!='undefined'?BOSS:null;if(b&&b.of)return;return _eb.apply(this,arguments)}}}catch(x){}
+try{if(typeof ENRCFG=='object')ENRCFG.overflow={c:CL1,i:.25,e:'#ffffff',n:0,p:2.4,f:0}}catch(x){}
+
+// =====================================================================
+// 7. 描画（本体・水位・HPバー・画面全体）
+// =====================================================================
+const _dg=drawGod;drawGod=function(e){const d=GODS[e.gi];if(e.of||(d&&d.id=='overflow')){xs(()=>drawOf(e),'draw');return}return _dg.apply(this,arguments)};
+const _dE=dE;dE=function(e){if(e&&e.ofB){xs(()=>drawBlob(e),'blob');return}return _dE.apply(this,arguments)};
+function drawOf(e){const c=e.of;if(!c)return;const v=vis();tank(c.mem/255,v);
+ const free=c.fr&&c.fr.st!='win'&&c.fr.t+(c.fr.st=='go'?9:0)>.35,sh=(e.st>0||e.mk>0)?Math.sin(T*50)*1.6:0,one=(x,al)=>{g.save();g.globalAlpha*=al;g.translate(x-cam+sh,GY-(18+Math.sin(T*1.7)*6)*(1-.7*(e.st>0?1:0))+(1-(c.rise==null?1:c.rise))*300);if((c.rise||0)<1){}g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,20,58,6,0,0,TAU);g.fill();g.rotate(c.f*c.tilt);g.scale(c.f,1);drawVessel(c,{liq:c.liq,fl:e.fl,vx:c.vx*c.f,nod:e.st>0?.28:Math.sin(T*1.1)*.03});g.restore()};
+ if((c.rise||0)<1){g.save();g.beginPath();g.rect(-400,-400,W+800,GY+405);g.clip();one(e.x,1);g.restore();splash(e.x-cam,.8*(1-c.rise),c.rise,80)}else{one(e.x,free?.34:1);if(VX.wr>0&&!c.tr){const w=v[1]-v[0];for(const s of[-1,1])if(e.x+s*w>v[0]-90&&e.x+s*w<v[1]+90)one(e.x+s*w,free?.34:1)}}
+ // 返っていく値
+ for(const q of VX.rt){const u=eIn(q.t/.34),x=lerp(q.x,e.x,u)-cam,y=lerp(q.y,GY-120,u)-Math.sin(u*PI)*50;g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(230,255,150,.8)';g.lineWidth=2+q.s;g.beginPath();g.moveTo(x,y);const u2=Math.max(0,u-.16);g.lineTo(lerp(q.x,e.x,u2)-cam,lerp(q.y,GY-120,u2)-Math.sin(u2*PI)*50);g.stroke();g.restore()}
+ if(!c.fr&&c.cb>2){const a=CL(c.cbT*2,0,1),x=P.x-cam,y=P.y-86;g.save();g.globalAlpha=a;g.textAlign='center';g.font=`700 italic ${15+Math.min(12,c.cb)}px ${FD}`;g.lineWidth=4;g.strokeStyle='#04180b';g.strokeText('FREE \u00d7'+c.cb,x,y);g.fillStyle=CL1;g.fillText('FREE \u00d7'+c.cb,x,y);g.restore()}
+ drawHz();drawSl()}
+// 床の下の貯水：水位＝いまの容量。255 で床まで届く
+function tank(m,v){const y=lerp(GY+66,GY+5,CL(m,0,1)),x0=v[0]-cam-20,x1=v[1]-cam+20,hot=m>.75;g.save();const lg=g.createLinearGradient(0,y,0,GY+90);lg.addColorStop(0,hot?'#f6ff9a':'#c8f53c');lg.addColorStop(.12,hot?'#d8c02c':'#5fb52c');lg.addColorStop(1,'#0a2a12');g.globalAlpha=.9;g.fillStyle=lg;g.beginPath();g.moveTo(x0,H+260);for(let x=x0;x<=x1+24;x+=24)g.lineTo(x,y+Math.sin((x+cam)*.03+T*3)*2.4*(1+m));g.lineTo(x1+24,H+260);g.fill();g.globalAlpha=1;g.font='bold 9px Courier New,monospace';g.textAlign='left';for(const k of[.25,.5,.75]){const yy=lerp(GY+66,GY+5,k);g.fillStyle='rgba(255,255,255,.22)';for(let x=x0+((-cam%160)+160)%160;x<x1;x+=160)g.fillRect(x,yy,14,1)}g.restore()}
+
+const BARC=[['#f2efe4','#7d8c86'],['#c8ff4a','#3b7a1c'],['#ffe95a','#5f9a12']],BARN=['CAPACITY','MEMORY LEAK','WRAPAROUND'],BRK=[1,CFG.P2,CFG.P3,0];
+function ofHUD(){const e=typeof BOSS!='undefined'?BOSS:null;if(!e||!e.of||e.dead||state!='play')return;const c=e.of,B=barOf(c);
+ if(e.it>0&&e.it>.6)return;B.show=Math.min(1,B.show+dtG*(e.it>0?3:2.5));if(!(e.it>0)&&!B.shat)B.fill=Math.min(1,B.fill+dtG/.75);
+ const ph=B.ph,Q=BARC[ph-1],w=344,x=W/2-150,y=8,h=52,hi=BRK[ph-1]*e.mhp,lo=BRK[ph]*e.mhp;
+ let r=CL((e.hp-lo)/Math.max(1,hi-lo),0,1);if(B.shat)r=0;const rd=r*B.fill;if(B.hpd==null||B.hpd<rd)B.hpd=rd;const since=T-(e.hdT||-9);if(since>.4&&B.hpd>rd)B.hpd=Math.max(rd,B.hpd-Math.max(.02,(B.hpd-rd)*2.4)*dtG);
+ g.save();g.globalAlpha=B.show*(c.fr?.35:1);g.translate(0,(1-B.show)*-16);g.fillStyle='rgba(8,8,12,.92)';g.beginPath();g.moveTo(x+14,y);g.lineTo(x+w,y);g.lineTo(x+w,y+h-10);g.lineTo(x+w-10,y+h);g.lineTo(x,y+h);g.lineTo(x,y+12);g.closePath();g.fill();g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.stroke();g.fillStyle=Q[0];g.fillRect(x,y+h-2,w*.28,2);
+ g.textAlign='left';g.font='italic 900 13px Arial Black,Impact,sans-serif';g.fillStyle='#fff';g.fillText('OVERFLOW',x+14,y+15);
+ g.font='bold 7px Courier New,monospace';g.fillStyle='#b9bcc8';g.fillText('BUFFER OVERRUN'+(DIFF?' // '+['','HARD','RAGE'][DIFF]:''),x+108,y+14);
+ g.textAlign='right';g.font='italic 900 9px Arial Black,sans-serif';g.fillStyle=Q[0];g.fillText('PHASE 0'+ph+' : '+BARN[ph-1],x+w-12,y+14);g.textAlign='left';
+ const bx=x+12,by=y+20,bw=w-24,bh=11;g.fillStyle='rgba(255,255,255,.08)';g.fillRect(bx,by,bw,bh);if(B.hpd>rd){g.fillStyle='rgba(255,255,255,.8)';g.fillRect(bx+bw*rd,by,bw*(B.hpd-rd),bh)}
+ const lg=ph==3?g.createLinearGradient(bx,0,bx+bw,0):g.createLinearGradient(0,by,0,by+bh);if(ph==3){lg.addColorStop(0,'#c8ff4a');lg.addColorStop(.46,'#eaff9a');lg.addColorStop(.54,'#fff6b0');lg.addColorStop(1,'#ffd83a')}else{lg.addColorStop(0,Q[0]);lg.addColorStop(1,Q[1])}g.fillStyle=lg;g.fillRect(bx,by,bw*rd,bh);g.fillStyle='rgba(255,255,255,.2)';g.fillRect(bx,by,bw*rd,2);g.strokeStyle='rgba(255,255,255,.25)';g.strokeRect(bx-.5,by-.5,bw+1,bh+1);
+ const note=c.open>0&&e.st>0?'EMPTY \u00d7'+CFG.OPEN:'';if(note){g.font='bold 7px Courier New,monospace';g.textAlign='right';g.fillStyle='#fff';g.fillText(note,bx+bw-5,by+8);g.textAlign='left'}
+ if(B.shat){B.shat.t+=dtG;const st=B.shat.t,c2=BARC[B.shat.ph-1];for(let i=0;i<16;i++){const fx=bx+bw*(i/16)+(hs(i*3.1)-.5)*st*160,fy=by+st*st*260*(.5+hs(i*1.7))-st*40;g.globalAlpha=B.show*Math.max(0,1-st/1.1);g.fillStyle=i%2?c2[0]:'#fff';g.save();g.translate(fx,fy);g.rotate(st*(hs(i)*8-4));g.fillRect(-7,-2,14,4);g.restore()}g.globalAlpha=B.show}
+ const bk=e.brkT>0?e.brkT/(e.brkMax||3.2):(e.brk||0)/100,by2=by+bh+4,bkw=bw*.42;g.fillStyle='rgba(255,255,255,.1)';g.fillRect(bx,by2,bkw,4);g.fillStyle=e.brkT>0?(Math.floor(T*10)%2?'#fff':'#ffd24a'):'#ffb020';g.fillRect(bx,by2,bkw*bk,4);g.font=e.brkT>0?'900 8px Arial Black,sans-serif':'bold 7px Courier New,monospace';g.fillStyle=e.brkT>0?'#ffd24a':'#d8b060';g.fillText('BREAK',bx,by2+12);
+ g.font='bold 7px Courier New,monospace';g.textAlign='right';const px0=x+w-12-3*44;g.fillStyle='#b9bcc8';g.fillText('GAUGE',px0-4,by2+6);g.textAlign='center';for(let i=0;i<3;i++){const qx=px0+i*44,qw=38,qh=6,Ci=BARC[i];g.fillStyle='rgba(255,255,255,.08)';g.fillRect(qx,by2,qw,qh);
+  if(i<ph-1||(i==ph-1&&B.shat)){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.beginPath();g.moveTo(qx+4,by2+qh);g.lineTo(qx+qw-4,by2);g.stroke()}else if(i==ph-1){g.fillStyle=Ci[0];g.fillRect(qx,by2,qw*rd,qh);g.strokeStyle=Ci[0];g.lineWidth=1;g.strokeRect(qx-.5,by2-.5,qw+1,qh+1)}else{g.save();g.globalAlpha*=.55;g.fillStyle=Ci[0];g.fillRect(qx,by2,qw,qh);g.restore()}g.fillStyle=i==ph-1?'#fff':'rgba(255,255,255,.45)';g.fillText(['I','II','III'][i],qx+qw/2,by2+15)}
+ g.textAlign='left';if(!(e.it>0)){const m=CL(c.mem/255,0,1);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(bx,by2+17,bw,3);g.fillStyle=m>.75?(Math.floor(T*8)%2?'#fff':'#ffe95a'):CL1;g.fillRect(bx,by2+17,bw*m,3)}g.restore()}
+try{if(typeof bossBarV2=='function'){const _bb=bossBarV2;bossBarV2=function(){const b=typeof BOSS!='undefined'?BOSS:null;if(b&&b.of&&!b.dead){xs(ofHUD,'hud');return}return _bb.apply(this,arguments)}}}catch(x){}
+
+const _iai=iaiOverlay;iaiOverlay=function(){const r=_iai.apply(this,arguments);if(P&&state=='play'&&(ofBoss()||VX.dead||VX.txt))xs(drawOverlay,'ovl');return r};
+function drawOverlay(){g.save();g.setTransform(1,0,0,1,0,0);const e=ofBoss(),c=e&&e.of,q=c&&c.fr;
+ if(VX.wr>0&&e){// つながった端：左右の縁の光
+  const a=.55*VX.wr*(.8+.2*Math.sin(T*4));for(const s of[0,1]){const lg=g.createLinearGradient(s?W:0,0,s?W-26:26,0);lg.addColorStop(0,`rgba(190,255,60,${a})`);lg.addColorStop(1,'rgba(190,255,60,0)');g.fillStyle=lg;g.fillRect(s?W-26:0,0,26,H)}}
+ if(c&&!c.fr&&!c.tr&&!(e.it>0)&&c.mem>190){const a=(c.mem-190)/65,bl=.5+.5*Math.sin(T*(8+a*10));g.textAlign='center';g.font='bold 12px Courier New,monospace';g.fillStyle=`rgba(255,240,120,${.5+.5*bl})`;g.fillText('容量 '+Math.floor(Math.min(255,c.mem))+' / 255　雫を倒せ',W/2,78)}
+ if(q&&(q.st=='in'||q.st=='go')){g.textAlign='center';if(q.st=='in'){const k=CL(q.t*3,0,1);g.globalAlpha=k;g.font=`700 34px ${FM}`;g.lineWidth=7;g.strokeStyle='rgba(4,20,8,.9)';g.strokeText('すべて、解放しろ',W/2,120);g.fillStyle='#fff';g.fillText('すべて、解放しろ',W/2,120);g.font=`700 13px ${FM}`;g.fillStyle=CL1;g.fillText('連打で、雫を一つ残らず倒す（3波・一撃で消える）',W/2,144)}
+  else{const u=CL(q.t/q.T,0,1),n=Math.floor(lerp(40,255,u)),hot=u>.7,sc=1+.12*Math.max(0,1-(q.t%.5)*4)*(hot?1:.4);g.save();g.translate(W/2,132);g.scale(sc,sc);g.font='bold 58px Courier New,monospace';g.lineWidth=8;g.strokeStyle='rgba(4,20,8,.9)';g.strokeText(n,0,0);g.fillStyle=hot?'#ffe95a':'#fff';g.fillText(n,0,0);g.restore();g.fillStyle='rgba(255,255,255,.2)';g.fillRect(W/2-120,144,240,5);g.fillStyle=hot?'#ffe95a':CL1;g.fillRect(W/2-120,144,240*(1-u),5);g.font=`700 italic 17px ${FD}`;g.fillStyle='#fff';g.fillText('残り '+q.left,W/2,170)}g.globalAlpha=1}
+ const tx=VX.txt;if(tx){const a=CL(tx.t*5,0,1)*CL((tx.d-tx.t)*2.5,0,1),y=H*(tx.small?.27:.4),sl=(1-eOut(tx.t*4))*46;g.save();g.globalAlpha=a;g.fillStyle='rgba(4,4,8,.6)';const hh=tx.small?26:44;g.beginPath();g.moveTo(-10,y-hh+6);g.lineTo(W+10,y-hh-6);g.lineTo(W+10,y+hh*.62-6);g.lineTo(-10,y+hh*.62+6);g.fill();g.textAlign='center';g.font=tx.fm?`700 46px ${FM}`:`700 italic ${tx.small?27:44}px ${FD}`;g.fillStyle='#fff';g.save();g.beginPath();g.rect(0,0,W,y-(tx.small?9:15));g.clip();g.fillText(tx.s,W/2+sl,y);g.restore();g.save();g.beginPath();g.rect(0,y-(tx.small?9:15)+1.6,W,H);g.clip();g.fillText(tx.s,W/2-sl-3,y);g.restore();if(tx.sub){g.font=`700 ${tx.small?11:12}px ${/[^\x00-\x7f]/.test(tx.sub)?FM:FD}`;g.fillStyle=CL1;g.fillText(tx.sub,W/2,y+(tx.small?14:21))}g.restore()}
+ if(VX.red){g.fillStyle=`rgba(255,220,40,${.05+.05*Math.sin(T*12)})`;g.fillRect(0,0,W,H)}
+ if(VX.ink>.06){g.save();g.globalCompositeOperation='difference';g.fillStyle='#fff';g.fillRect(0,0,W,H);g.restore()}
+ if(VX.flash>.01){g.fillStyle=`rgba(248,255,226,${VX.flash*.5})`;g.fillRect(0,0,W,H)}
+ g.restore()}
+
+// =====================================================================
+// 8. 毎フレーム・カメラ・後片付け
+// =====================================================================
+function resetVX(){Object.assign(VX,{hz:[],sl:[],rt:[],txt:null,flash:0,ink:0,red:0,dead:null,tint:0,wr:0,lk:null,bits:null});window.BDTH2=null;if(window.BDTH&&window.BDTH.of)window.BDTH=null}
+const _up=update;update=function(dt){_up(dt);if(!P||state!='play')return;const e=ofBoss();if(!e&&!VX.dead&&!VX.txt&&!VX.hz.length&&!VX.tint&&!VX.lk)return;
+ xs(()=>{const k=e?CFG.SPD[e.dfc||0]:1;if(e&&!(e.it>0)){hzTick(e,dt*k);blobTick(dt)}for(const q of VX.sl)q.t+=dt;VX.sl=VX.sl.filter(q=>q.t<q.d);for(const q of VX.rt)q.t+=dt;VX.rt=VX.rt.filter(q=>q.t<.34);if(VX.txt){VX.txt.t+=dt;if(VX.txt.t>VX.txt.d)VX.txt=null}VX.flash=Math.max(0,VX.flash-dt*3);VX.ink=Math.max(0,VX.ink-dt);
+  if(e&&e.of.open>0)e.of.open=e.st>0?e.of.open-dt:0;if(VX.dead){VX.dead.t+=dt;if(VX.dead.t>6.2)VX.dead=null}
+  // 第3形態：画面を固定し、右端と左端をつなぐ
+  if(VX.lk&&e){cam=VX.lk.x;TCAM.z=1;if(P.x>cam+W+4)P.x-=W+4;else if(P.x<cam-4)P.x+=W+4;e.x=CL(e.x,cam+150,cam+W-150)}
+  if(!e&&!VX.dead)resetVX()},'tick')};
+const _tct=tcamTick;tcamTick=function(dt){const e=ofBoss();if(!(P&&state=='play'&&(e||VX.dead))){_tct(dt);return}let tz=TCAM.z,lead=0,sp0=1.4;if(e){const c=e.of;tz=CFG.CAM[c.ph-1];if(e.it>0)tz=.9;if(c.tr)tz=c.tr.k==3?(c.tr.t>3.0?1:.94):.92;lead=c.ph==3||c.tr&&c.tr.k==3?0:CL((e.x-P.x)*.3,-110,110);if(c.tr&&c.tr.k==3)sp0=3}else tz=VX.dead.t>4.4?1:.94;TCAM.z+=(tz-TCAM.z)*Math.min(1,dt*sp0);if(VX.lk)TCAM.z=1;TCAM.lead+=(lead-TCAM.lead)*Math.min(1,dt*1.8)};
+const _st=start;start=function(){resetVX();return _st.apply(this,arguments)};
+const _sc=scr;scr=function(n){xs(()=>{if(n!='weapon'){resetVX();purge()}},'scr');return _sc.apply(this,arguments)};
+const _gd=godDeath;godDeath=function(e){const r=_gd.apply(this,arguments);try{if(isOf(e)){GT=0;window.BDTH=[4.6,5.9];window.BDTH.of=1;say(OF_D.nm,OF_D.l[3],2.2);const o=GDS[GDS.length-1];if(o&&o.gi==e.gi){o.ofd=1;const v=vis();o.x=CL(e.x,v[0]+190,v[1]-190);o.c=e.of;o.x0=e.x;e.of.tr=null;e.of.fr=null;arm(e.of,'hang',6)}VX.hz=[];VX.sl=[];VX.rt=[];VX.txt=null;VX.bits=null;VX.lk=null;VX.red=0;VX.dead={t:0};melt();E=E.filter(o=>!o.mg);ofBgm('end')}}catch(x){console.error('v115 death',x)}return r};
+// 撃破：割れた器が金で継がれ、中身がぴたりと縁で止まる。最後の一滴が落ちて「;」になる
+const _dgds=drawGDS;drawGDS=function(){const mine=[];try{GDS=GDS.filter(o=>{const d=GODS[o.gi];if(o.ofd||(d&&d.id=='overflow')){mine.push(o);return false}return true})}catch(x){}_dgds.apply(this,arguments);
+ for(const o of mine)xs(()=>{const dt=PAUSE?0:dtG;o.t+=dt;const t=o.t,c=o.c;if(!c)return;const on=(k,at,fn)=>{if(t>=at&&!o[k]){o[k]=1;fn()}};const X=lerp(o.x0,o.x,sm(t/1)),x=X-cam;for(let i=0;i<2;i++)for(let j=0;j<2;j++)c.arm[i][j]+=(ARM[t>1.3?'hug':'hang'][i][j]-c.arm[i][j])*Math.min(1,dt*5);c.tilt+=(0-c.tilt)*Math.min(1,dt*5);
+  on('a',.5,()=>{sCrack();sBell()});on('b',1.35,()=>{sShakin(1,1.3);VX.flash=.5;sp(X,GY-140,'#ffd866',34,{v:380})});
+  const f=CL((t-2.75)/.7,0,1),al=1-f,fix=t>1.35;if(al>0){g.save();g.globalAlpha=al;g.translate(x,GY-18);g.scale(c.f,1);
+   if(!fix){const u=sm((t-.5)/.85);c.liq=1;drawVessel(c,{liq:1,mem:.5,quiet:1});g.scale(1.04,1.04);for(let i=0;i<14;i++){const a=hs(i)*TAU,r=lerp(170+hs(i*3)*90,20+hs(i*5)*36,u),px=Math.cos(a)*r,py=-130+Math.sin(a)*r*1.1;g.save();g.translate(px,py);g.rotate(a+(1-u)*4);g.fillStyle='#fff';g.strokeStyle='#22332b';g.lineWidth=1.3;g.beginPath();g.moveTo(-14,-9);g.lineTo(11,-13);g.lineTo(16,8);g.lineTo(-5,14);g.closePath();g.fill();g.stroke();g.restore()}}
+   else drawVessel(c,{liq:0,mem:lerp(.35,1,sm((t-1.5)/.8)),ck:1,gold:1,quiet:1,nod:.06});g.restore()}
+  // 最後の一滴
+  if(t>2.15&&t<3.15){const y0=GY-18-268*1.04,u=CL((t-2.15)/.55,0,1),d=eIn((t-2.7)/.4);if(t<2.7)glob(x,y0-12-4*u,5+10*u,1);else glob(x,lerp(y0-16,GY-184,d),15,1)}
+  on('d',3.1,()=>{sDrip();sBell();shake=Math.max(shake,10);sp(X,GY-184,CL1,24,{v:300})});on('d2',3.42,()=>{sShakin(1.7);sSlam(.8);VX.ink=.1;hst=Math.max(hst,.06);shake=Math.max(shake,20)});
+  if(t>3.1){const y=GY-150,a=1-CL((t-4.2)/.4,0,1);g.save();g.globalAlpha=a;g.fillStyle='#fff';g.beginPath();g.arc(x,y-34,17,0,TAU);g.fill();g.strokeStyle=CL1;g.lineWidth=2;g.beginPath();g.arc(x,y-34,17+46*eOut((t-3.1)/.6),0,TAU);g.globalAlpha=a*(1-CL((t-3.1)/.6,0,1));g.stroke();g.globalAlpha=a;if(t>3.42){const u=eOut((t-3.42)/.12);g.beginPath();g.moveTo(x-15,y+18);g.quadraticCurveTo(x+22,y+8,x+17,y+34);g.quadraticCurveTo(x+10,y+34+44*u,x-20,y+34+58*u);g.quadraticCurveTo(x+1,y+62,x-2,y+44);g.quadraticCurveTo(x-18,y+42,x-15,y+18);g.fill();g.textAlign='center';g.font=`700 italic 17px ${FD}`;g.fillText('INSTRUCTION TERMINATED',x,y+118);g.font=`500 11px ${FM}`;g.fillStyle=CL1;g.fillText('命令は、終端された',x,y+136)}g.restore()}
+  if(t<4.7)GDS.push(o)},'gds')};
+
+// =====================================================================
+// 9. 背景：満水の地下貯水槽（第1＝静かな水面／第2＝漏れ出す壁／第3＝水面が天井にもある）
+// =====================================================================
+const _bg=bg;bg=function(){const r=_bg.apply(this,arguments);const e=state=='play'?ofBoss():null;if(!e&&!(state=='play'&&VX.dead))return r;xs(()=>{const tk=VX.tint,s=VX.wr;g.save();
+  if(tk>0){const lg=g.createLinearGradient(0,0,0,GY);lg.addColorStop(0,`rgba(4,16,14,${.5*tk})`);lg.addColorStop(1,`rgba(40,80,40,${.28*tk})`);g.fillStyle=lg;g.fillRect(-60,-60,W+120,GY+60);for(let i=0;i<4;i++){const x=((i*297-cam*.5)%(W+160)+W+160)%(W+160)-80,w=7+hs(i)*9;g.globalAlpha=.34*tk;const l2=g.createLinearGradient(x-w,0,x+w,0);l2.addColorStop(0,'rgba(40,110,30,.2)');l2.addColorStop(.5,'#b8f03c');l2.addColorStop(1,'rgba(40,110,30,.2)');g.fillStyle=l2;g.fillRect(x-w/2+Math.sin(T*9+i)*1.5,-20,w,GY+24)}g.globalAlpha=1}
+  if(s>0){const h=62*s;const lg=g.createLinearGradient(0,0,0,h+20);lg.addColorStop(0,'#0c2a12');lg.addColorStop(.8,'#5fae2a');lg.addColorStop(1,'#eaffa0');g.fillStyle=lg;g.globalAlpha=.8;g.beginPath();g.moveTo(-60,-60);for(let x=-60;x<=W+70;x+=22)g.lineTo(x,h-14+Math.sin(x*.02+T*2)*5+Math.sin(x*.051-T*3)*3);g.lineTo(W+70,-60);g.fill();g.globalAlpha=.45;g.fillStyle=CL1;for(let i=0;i<12;i++){const u=(T*(.18+hs(i)*.2)+hs(i*3))%1,x=hs(i*7)*W;g.fillRect(x,GY-(GY-h)*u,1.6,16)}}
+  g.restore()},'bg');return r};
+xs(()=>{const BX=window.BGX;if(!BX||!BX.add||!BX.h)return;const{LG,blob:bl,floor,PAD}=BX.h;
+ const col=(c,x,w,a,b,top)=>{const lg=c.createLinearGradient(x-w,0,x+w,0);lg.addColorStop(0,b);lg.addColorStop(.35,a);lg.addColorStop(1,b);c.fillStyle=lg;c.fillRect(x-w/2,top,w,GY-top);c.fillRect(x-w*.8,top,w*1.6,w*.5);c.fillRect(x-w*.7,top+w*.6,w*1.4,w*.22);c.fillRect(x-w*.8,GY-w*.5,w*1.6,w*.5)};
+ BX.add({id:'g_overflow',god:'overflow',nm:'HEAP CISTERN',jp:'満水の貯水槽',kind:'boss',veil:.85,
+  far(c){c.fillStyle=LG(c,0,0,0,GY,[[0,'#05090f'],[.45,'#101f2a'],[.8,'#2a4654'],[1,'#4c6f7c']]);c.fillRect(-PAD,-PAD,W+PAD*2,H+PAD*2);const mx=W*.5;bl(c,mx,150,330,'rgba(206,232,246,A)',.3);
+   // 奥へ続く回廊
+   for(let i=0;i<7;i++){const u=1-i/7,w=W*.52*u*u+34,h=250*u*u+44,y=GY-20-h*.42;c.fillStyle=`rgba(${8+i*15},${20+i*20},${30+i*22},1)`;c.beginPath();c.moveTo(mx-w-900,-PAD);c.lineTo(mx+w+900,-PAD);c.lineTo(mx+w+900,GY);c.lineTo(mx+w,GY);c.lineTo(mx+w,y);c.arc(mx,y,w,0,Math.PI,true);c.lineTo(mx-w,GY);c.lineTo(mx-w-900,GY);c.closePath();c.fill();c.strokeStyle=`rgba(220,250,232,${.08+i*.05})`;c.lineWidth=1.5;c.beginPath();c.moveTo(mx+w,GY);c.lineTo(mx+w,y);c.arc(mx,y,w,0,Math.PI,true);c.lineTo(mx-w,GY);c.stroke()}
+   const rg=c.createRadialGradient(mx,GY-84,4,mx,GY-84,120);rg.addColorStop(0,'rgba(240,250,255,.9)');rg.addColorStop(1,'rgba(200,250,220,0)');c.fillStyle=rg;c.fillRect(mx-140,GY-220,280,220);
+   for(let i=0;i<9;i++){c.fillStyle=`rgba(210,250,226,${.05+i*.012})`;c.fillRect(mx-60-i*52,GY-26+i*3,120+i*104,1.4)}},
+  strips:[{p:.22,y0:0,y1:GY,draw(c){for(let i=0;i<9;i++){const x=i*113.8+50;col(c,x,24,'#2c4450','#0e1c26',70);c.strokeStyle='#142834';c.lineWidth=13;c.beginPath();c.arc(x+57,84,56,Math.PI,0);c.stroke()}}},
+   {p:.5,y0:0,y1:GY,draw(c){for(let i=0;i<4;i++){const x=i*256+90;col(c,x,44,'#1c303a','#050d14',30);c.strokeStyle='#081520';c.lineWidth=28;c.beginPath();c.arc(x+128,54,124,Math.PI,0);c.stroke();c.strokeStyle='rgba(190,240,215,.16)';c.lineWidth=1.4;c.beginPath();c.arc(x+128,54,110,Math.PI,0);c.stroke();c.fillStyle='rgba(180,235,205,.4)';c.fillRect(x-22,GY-58-hs(i)*20,44,2);c.fillStyle='rgba(170,230,200,.1)';c.fillRect(x-22,GY-56,44,56)}}},
+   {p:1,y0:GY-4,y1:H,draw(c){floor(c,{grad:[[0,'#34505e'],[.3,'#0f1d26'],[1,'#03070b']],tiles:'rgba(200,245,225,.08)',tw:96,line:'rgba(225,255,240,.6)'})}}],
+  back(){}})},'arena');
+
+// デバッグ用
+MBS.ofDebug={VX,CFG,MK,hz,hzIn,bitSeq,blob,nBlob,atk:(k,o)=>{const e=ofBoss();stopAtk(e,1);VX.hz=[];return begin(e,k,o)},form:p=>{const e=ofBoss(),c=e.of;stopAtk(e,1);VX.hz=[];melt();E=E.filter(o=>!o.mg);if(c.fr){e.y=GY;e.w=OF_D.w;e.h=OF_D.h}c.tr=null;c.fr=null;e.hp=Math.min(e.hp,e.mhp*[1,CFG.P2,CFG.P3][p-1]);VX.tint=p>=2?1:0;VX.wr=p==3?1:0;VX.lk=p==3?{x:cam}:null;c.liq=p==3?1:0;toForm(e,p)},
+ tr:p=>{const e=ofBoss();stopAtk(e,1);if(p==3&&e.of.ph<2){e.of.ph=2;e.ph2=2;barNext(e.of,2);VX.tint=1}startTr(e,p)},free:()=>{const e=ofBoss();stopAtk(e,1);startFree(e)},stop:()=>{stopAtk(ofBoss(),1);VX.hz=[]},threat:w=>ofThreat(w)};
+})();
+
+// ===== v116: OVERFLOW 戦のBGM「0xFF」（第1形態）＋「WRAPAROUND」（第2形態・変化・最終形態）=====
+// 音源：bgm/overflow.mp3（178 BPM。曲一覧に追加し、godTrk が OVERFLOW のときだけ返す）
+//       bgm/overflow_x.mp3（200 BPM。i2 3小節＝第2形態への変化 3.6秒 → p2 32小節ループ → morph 4小節＝最終形態への変化 4.8秒（3.0秒で一瞬無音）→ fin 32小節ループ → 終止音）
+// 音の数が 1→2→4→…と倍に増え、あふれて 0 に戻る構成。仕組みは v108（DEADLOCK）と同じ。OVF115 の TR2・TR3 を変えるときは曲の書き出し直しが必要。
+(function(){
+const xs=(f,t)=>{try{return f()}catch(e){console.error('v116 '+(t||''),e)}};
+const BAR=60/192*4;
+const META={"i2": [0, 3.6], "p2": [4.8, 43.2], "morph": [43.2, 48.0], "fin": [49.2, 87.6], "end": [88.8, 94.2]};META.pre=.2;META.bar=BAR;
+const GAIN=2.0;
+const M={file:'bgm/overflow_x.mp3',meta:META,buf:null,ld:null,fail:0,on:0,g:null,cur:null,t0:0,duck:0,restoreAt:0,stage:''};
+window.OFBGM=M;
+const ok=()=>typeof AC!='undefined'&&AC&&typeof bgmG!='undefined'&&bgmG;
+function decode(ab){return new Promise((res,rej)=>{try{const p=AC.decodeAudioData(ab.slice(0),res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}})}
+function onset(b){const d=b.getChannelData(0),n=Math.min(d.length,Math.floor(b.sampleRate*1.2));for(let i=0;i<n;i++)if(Math.abs(d[i])>.05)return i/b.sampleRate;return META.pre}
+function load(){if(M.buf||M.fail)return M.ld||Promise.resolve(M.buf);if(M.ld)return M.ld;if(!ok())return Promise.resolve(null);
+ M.ld=fetch(M.file).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(decode).then(b=>{M.buf=b;M.on0=onset(b);return b})
+  .catch(e=>{M.fail=1;console.warn('v116 overflow bgm unavailable',e);return null});return M.ld}
+M.load=load;
+const bt=t=>t+(M.on0==null?META.pre:M.on0);
+function bus(){if(!M.g){M.g=AC.createGain();M.g.gain.value=GAIN;M.g.connect(bgmG)}return M.g}
+function src(sec,when,loop,fadeIn){const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=M.buf;s.connect(gn);gn.connect(bus());
+ const a=META[sec];if(loop){const L=META[loop];s.loop=true;s.loopStart=bt(L[0]);s.loopEnd=bt(L[1])}
+ if(fadeIn){gn.gain.setValueAtTime(0,when);gn.gain.linearRampToValueAtTime(1,when+fadeIn)}
+ s.start(when,bt(a[0]),loop?undefined:(a[1]-a[0]));return{s,g:gn,sec}}
+function stopSrc(o,when,fade){if(!o)return;const w=Math.max(AC.currentTime,when);try{o.g.gain.cancelScheduledValues(w);o.g.gain.setValueAtTime(o.g.gain.value,w);o.g.gain.linearRampToValueAtTime(0,w+(fade||.03));o.s.stop(w+(fade||.03)+.02)}catch(e){}
+ setTimeout(()=>{try{o.s.disconnect();o.g.disconnect()}catch(e){}},Math.max(0,(w-AC.currentTime+(fade||.03))*1000)+300)}
+function spG(){const SP=window.BGM_SP;return SP&&SP.g?SP.g:null}
+function duck(on,dur){const g=spG();M.duck=on?1:0;if(!g)return;const t=AC.currentTime,d=dur||.6;M.dkEnd=t+d;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(Math.max(.0001,g.gain.value),t);g.gain.linearRampToValueAtTime(on?.0001:GAIN,t+d);g.gain.setValueAtTime(on?.0001:GAIN,t+d+.01)}catch(e){}}
+function nextBar(){const q=META.bar,now=AC.currentTime+.08;return M.t0+Math.ceil((now-M.t0)/q)*q}
+function stopAll(fast){M.pend=0;if(M.cur){stopSrc(M.cur,AC.currentTime,fast?.02:.4);M.cur=null}M.on=0;M.restoreAt=0;if(M.duck)duck(false,fast?.25:1.2)}
+M.stopAll=()=>{if(ok())stopAll(1)};
+const pb=()=>{const b=typeof BOSS!='undefined'?BOSS:null;return b&&b.of&&!b.dead?b:null};
+// v115 の OVERFLOW から呼ばれる。'morph' は「morph 区間が実際に鳴り始めるまでの秒数」を返す（演出をその瞬間に合わせる）
+M.ev=function(k){if(!ok())return 0;
+ if(k=='p2'){const SP=window.BGM_SP;if(SP&&SP.mode==='synth')return 0;
+  if(!M.buf&&!M.fail){M.pend=1;load().then(()=>xs(()=>{if(!M.pend)return;M.pend=0;const b=pb();if(!M.buf||M.on||state!='play'||!b)return;
+   // 読み込みが変化に間に合わなかったとき：区間の頭からフェードイン
+   duck(true,.8);const t=AC.currentTime+.05;if(b.of.ph==3&&!b.of.tr){M.t0=t-META.fin[0];M.cur=src('fin',t,'fin',.8)}else{M.t0=t-META.p2[0];M.cur=src('p2',t,'p2',.8)}M.on=1},'late'));return 0}
+  if(M.fail)return 0;
+  duck(true,.4);const t=AC.currentTime+.05;M.t0=t;if(M.cur)stopSrc(M.cur,t,.05);M.cur=src('i2',t,'p2',.01);M.on=1;M.stage='p2';return 0}
+ if(!M.on)return 0;
+ if(k=='morph'){const w=nextBar();const old=M.cur;M.cur=src('morph',w,'fin',.004);stopSrc(old,w,.04);M.stage='fin';return Math.max(0,w-AC.currentTime)}
+ if(k=='end'){const w=AC.currentTime+.02;const old=M.cur;M.cur=null;stopSrc(old,w,.06);src('end',w,null,.004);M.on=0;M.restoreAt=w+4.2;return 0}
+ return 0};
+setInterval(()=>xs(()=>{if(!ok())return;if(M.restoreAt&&AC.currentTime>=M.restoreAt){M.restoreAt=0;duck(false,1.6)}
+ if(M.duck&&!M.on&&!M.restoreAt)duck(false,1);
+ if(M.on&&(typeof state=='undefined'||state!='play'||!pb()))stopAll(0);
+ const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
+const _st=start;start=function(){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(1)},'st');return _st.apply(this,arguments)};
+const _sc=scr;scr=function(n){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(n=='over')},'scr');return _sc.apply(this,arguments)};
+// OVERFLOW と戦うときに前もって読み込んでおく
+const _gs=godSpawn;godSpawn=function(i){const r=_gs.apply(this,arguments);xs(()=>{if(GODS[i]&&GODS[i].id=='overflow')load()},'pre');return r};
+// 曲一覧（SOUNDTRACK 画面）に2曲を追加。既存の曲の番号は変えない（セーブ互換）
+xs(()=>{const ST=window.BGM_TRACKS;if(!ST)return;
+ const ADD=[{"s": "overflow", "n": "0xFF", "g": "Acidcore × Breakbeat", "b": 178, "d": "UNTERMINATED 02 OVERFLOW", "ls": 12.334831460674156, "le": 77.05393258426966, "sec": 77.054, "e": [0.118, 0.146, 0.116, 0.104, 0.122, 0.103, 0.114, 0.124, 0.136, 0.111, 0.106, 0.132, 0.117, 0.132, 0.137, 0.133, 0.145, 0.132, 0.128, 0.131, 0.132, 0.167, 0.142, 0.136, 0.134, 0.151, 0.153, 0.164, 0.183, 0.136, 0.126, 0.123, 0.129, 0.127, 0.122, 0.13, 0.125, 0.114, 0.123, 0.131, 0.138, 0.13, 0.139, 0.123, 0.127, 0.137, 0.115, 0.114, 0.124, 0.125, 0.133, 0.13, 0.123, 0.134, 0.129, 0.125, 0.167, 0.157, 0.14, 0.143, 0.15, 0.161, 0.155, 0.145, 0.146, 0.142, 0.153, 0.163, 0.15, 0.151, 0.159, 0.147, 0.153, 0.146, 0.159, 0.16, 0.145, 0.145, 0.143, 0.135, 0.141, 0.146, 0.15, 0.147, 0.192, 0.184, 0.144, 0.095, 0.145, 0.104, 0.149, 0.121, 0.097, 0.113, 0.113, 0.135, 0.088, 0.127, 0.176, 0.13, 0.129, 0.11, 0.165, 0.138, 0.122, 0.136, 0.121, 0.122, 0.141, 0.163, 0.149, 0.176, 0.188, 0.144, 0.132, 0.102, 0.112, 0.111, 0.105, 0.116, 0.114, 0.114, 0.109, 0.118, 0.103, 0.121, 0.119, 0.103, 0.12, 0.107, 0.105, 0.113, 0.105, 0.116, 0.116, 0.127, 0.102, 0.123, 0.107, 0.132, 0.173, 0.149, 0.159, 0.122, 0.141, 0.145, 0.125, 0.129, 0.139, 0.156, 0.126, 0.156, 0.115, 0.16, 0.137, 0.121, 0.16, 0.123, 0.143, 0.151, 0.122, 0.134, 0.136, 0.147, 0.12, 0.155, 0.123, 0.165, 0.112, 0.064, 0.055, 0.062, 0.085, 0.078, 0.071, 0.065, 0.083, 0.084, 0.073, 0.096, 0.101, 0.101, 0.098, 0.129, 0.128, 0.126, 0.122, 0.109, 0.115, 0.113, 0.111, 0.129, 0.123, 0.134, 0.149, 0.169, 0.177, 0.137, 0.126, 0.122]}, {"s": "overflow_x", "n": "WRAPAROUND", "g": "Acid Hardcore × Drum & Bass", "b": 200, "d": "UNTERMINATED 02 OVERFLOW — LEAK / WRAPAROUND", "ls": 49.400000000000006, "le": 87.8, "sec": 94.6, "e": [0.156, 0.139, 0.099, 0.11, 0.136, 0.187, 0.238, 0.111, 0.151, 0.143, 0.118, 0.125, 0.116, 0.133, 0.123, 0.12, 0.127, 0.131, 0.134, 0.13, 0.122, 0.114, 0.117, 0.14, 0.136, 0.123, 0.128, 0.14, 0.156, 0.131, 0.121, 0.13, 0.129, 0.134, 0.133, 0.138, 0.116, 0.132, 0.122, 0.142, 0.12, 0.125, 0.135, 0.131, 0.117, 0.131, 0.128, 0.14, 0.147, 0.111, 0.107, 0.123, 0.115, 0.115, 0.118, 0.105, 0.129, 0.096, 0.102, 0.11, 0.134, 0.114, 0.12, 0.112, 0.116, 0.112, 0.133, 0.121, 0.128, 0.175, 0.156, 0.14, 0.128, 0.13, 0.127, 0.153, 0.139, 0.147, 0.142, 0.161, 0.156, 0.145, 0.127, 0.138, 0.133, 0.153, 0.125, 0.148, 0.134, 0.149, 0.125, 0.111, 0.064, 0.085, 0.103, 0.137, 0.179, 0.242, 0.227, 0.211, 0.122, 0.156, 0.183, 0.142, 0.136, 0.136, 0.135, 0.147, 0.136, 0.134, 0.136, 0.135, 0.139, 0.139, 0.141, 0.132, 0.132, 0.14, 0.132, 0.142, 0.137, 0.147, 0.184, 0.149, 0.142, 0.135, 0.137, 0.143, 0.149, 0.142, 0.136, 0.136, 0.133, 0.148, 0.139, 0.138, 0.136, 0.141, 0.135, 0.132, 0.147, 0.143, 0.182, 0.169, 0.153, 0.144, 0.166, 0.162, 0.163, 0.158, 0.161, 0.153, 0.16, 0.143, 0.153, 0.15, 0.162, 0.145, 0.161, 0.155, 0.168, 0.158, 0.184, 0.174, 0.148, 0.143, 0.141, 0.145, 0.149, 0.146, 0.14, 0.145, 0.139, 0.146, 0.146, 0.145, 0.138, 0.138, 0.144, 0.143, 0.145, 0.147, 0.149, 0.187, 0.141, 0.118, 0.013, 0.001, 0.179, 0.123, 0.099, 0.096, 0.097, 0.094, 0.111, 0.111, 0.026, 0.005, 0.001, 0.0]}];
+ const idx={};for(const T of ADD){let i=ST.findIndex(t=>t.s==T.s);
+  if(i<0){const fb=TRK[ST.findIndex(t=>t.s=='boss')]||TRK[0];ST.push(T);i=ST.length-1;TN.push(T.n);BPMS.push(T.b);TIN.push([T.n,T.b+' BPM',T.g+' / '+T.d]);TRK.push(fb);if(NOCYC.indexOf(i)<0)NOCYC.push(i)}idx[T.s]=i}
+ window.OVERFLOW_TK=idx;
+ const _gt=godTrk;godTrk=function(gi){const d=GODS[gi];if(d&&d.id=='overflow'&&idx.overflow!=null)return idx.overflow;return _gt.apply(this,arguments)}},'tracks');
+})();
 // ===== v114: アップデート情報（お知らせ）＋ ホーム画面の NEWS ボタン =====
 // ・更新後にはじめてホーム画面を開いたとき、自動で1回だけ表示する。いつでも右上の NEWS から見返せる。未読があるとボタンに NEW が付く。
 // ・ゲームを更新したら：NEWS の先頭に { id:番号, d:'日付', t:'見出し', b:['変わったこと', …] } を足し、NEWS_VER をその番号にする。
 //   遊ぶ人に知らせる必要のない改修は、NEWS に足さず NEWS_VER だけ上げる（tools/publish.sh が、目次の最新番号と NEWS_VER のずれを止める）。
 // ・読んだ番号は localStorage 'cyberalpha_news'（通常セーブとは別。セーブの形式は変更なし）。はじめて遊ぶ人には自動で出さない。
 (function(){try{
-const NEWS_VER=114;
+const NEWS_VER=116;
 const NEWS=[
+ {id:116,d:'2026.12.24',t:'新ボス「OVERFLOW」',b:['MYTH BREAKER の UNTERMINATED に2体目が登場','こぼれた雫を放っておくと、容量があふれて大波が来ます。どんどん倒してください','専用BGM「0xFF」「WRAPAROUND」を追加']},
  {id:114,d:'2026.12.24',t:'アップデート情報を追加',b:['更新があると、ホーム画面でお知らせが自動で開きます','右上の NEWS ボタンから、いつでも見返せます']},
  {id:112,d:'2026.12.24',t:'新ボス「DODECAHEDRON」',b:['MYTH BREAKER の ∅ -PARTS に5体目が登場','12枚の面がそれぞれ別の攻撃を持つ、3形態のボスです','専用BGM「TWELVE SEALS」「FATAL//ERROR」を追加']},
  {id:110,d:'2026.12.24',t:'REAPER の見た目と操作の改善',b:['REAPER の鎌を、黒い骨格と紫晶の刃に描き直しました（性能は同じです）','連打や二本指の操作で画面が拡大しにくくなりました']},
