@@ -204,6 +204,7 @@ html,body{width:100%;height:100%}body{display:block}
 // [v106] MYTH BREAKER のスワイプ操作（PANTHEON／リスト型シリーズ共通。縦持ち＝90度回転への対応、1回の弾きで1体、画面全体で操作可。window.SW106）
 // [v107] MYTH BREAKER シリーズ03「UNTERMINATED」（未終端命令）＋ 01「DEADLOCK」（window.DLK107、MBS.dlDebug）。v87 の embl にアイコンを、一覧の文言をシリーズ共通に
 // [v108] DEADLOCK 戦のBGM「MUTEX」（bgm/deadlock.mp3）＋「CIRCULAR WAIT」（bgm/deadlock_x.mp3）。window.DLBGM。v89／v92／v95／v97 の監視に DLBGM の条件を追加
+// [v109] REAPER 鎌リモデル（drawScythe を丸ごと置き換え。色ごとに画像化して使い回し。判定・全長・持ち位置は不変。window.SC109）
 // ============================================================================
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),menu=$('menu'),msg=$('msg');
 // 画面サイズ：スマホでは端末の縦横比に合わせて横の描画幅Wだけを広げる（高さ・拡大率は不変）。PCは従来どおり800。
@@ -16296,6 +16297,99 @@ xs(()=>{const ST=window.BGM_TRACKS;if(!ST)return;
  window.DEADLOCK_TK=idx;
  const _gt=godTrk;godTrk=function(gi){const d=GODS[gi];if(d&&d.id=='deadlock'&&idx.deadlock!=null)return idx.deadlock;return _gt.apply(this,arguments)}},'tracks');
 })();
+// ===== v109: REAPER 鎌リモデル（黒い骨格×紫晶の刃。十字・三日月・茨の柄） =====
+// 見た目だけの変更。drawScythe を丸ごと置き換える（v24の元描画＋v37＋v82の重ね描きは使わない）。
+// 引数・持ち位置・角度・全長（柄 x=-26 〜 頭 x≒152、刃の張り出し y≒-86）は元と同じ。当たり判定・技・モーションには触れない。
+// 形は色ごとに一度だけ別キャンバスへ描いて使い回す（SC109.cache）。毎フレーム描くのは画像の貼り付けと、刃の脈動・鎖飾りだけ。
+(function(){try{
+const OX=44,OY=104,BW=212,BH=184;             // 1枚の画像の原点と大きさ（鎌の座標系）
+const SC=window.SC109={cache:{},on:true,charm:true};
+const _old=drawScythe;let err=0;
+const rgb=h=>{h=String(h||'#b060ff').replace('#','');const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]};
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const C=(a,o)=>'rgba('+a.join(',')+','+(o==null?1:o)+')';
+// 頭部の設計座標（原画の座標）→ 鎌の座標
+const S=1.05,AR=-.00675*S,AI=-.18935*S;
+const m=(x,y)=>{const dx=x-985,dy=y-300;return[143.5+AR*dx+AI*dy,3+AI*dx-AR*dy]};
+// 点の並び：[x,y]=直線、[cx,cy,x,y]=曲線
+function path(q,pts,raw){const t=raw?(x,y)=>[x,y]:m;q.beginPath();pts.forEach((p,i)=>{if(!i)q.moveTo(...t(p[0],p[1]));else if(p.length==2)q.lineTo(...t(p[0],p[1]));else q.quadraticCurveTo(...t(p[0],p[1]),...t(p[2],p[3]))})}
+// 光る刃
+const EDGE=[[1052,512],[1075,452,1138,453],[1190,455,1194,480],[1190,486,1182,492],[1215,478,1255,488],[1296,502,1300,522],[1296,524,1286,526],[1350,545,1385,640],[1404,720,1388,792]];
+const BLADE=[...EDGE,[1424,700,1405,632],[1370,520,1300,475],[1230,425,1170,413],[1100,400,1085,412],[1066,424,1060,436],[1046,412,1032,408],[1052,440,1030,492],[1046,484,1052,512]];
+// 黒い骨格（刃の背）
+const BODY=[[985,300],[1070,300,1112,318],[1160,335,1215,372],[1290,395,1340,455],[1385,500,1403,530],[1424,610,1418,680],[1412,740,1388,792],[1410,700,1385,640],[1350,540,1280,500],[1200,450,1100,440],[1050,440,1034,408],[1015,380,1022,345],[1012,338,990,338],[1020,325,985,300]];
+const CELLS=[[[1022,378],[1055,372,1085,384],[1102,352,1088,330]],[[1085,384],[1130,372,1176,414]],[[1038,406],[1056,392,1062,378]],[[1100,404],[1092,392,1085,384]],
+ [[1112,340],[1150,390,1228,424]],[[1215,374],[1212,400,1240,432]],[[1240,392],[1262,430,1312,476]],[[1290,412],[1276,440,1296,466]],[[1312,476],[1322,452,1338,462]],[[1338,462],[1346,500,1376,520]],[[1376,520],[1360,520,1352,508]],[[1376,520],[1398,570,1404,628]]];
+// 背の棘
+const HORNS=[[[985,300],[1070,298,1112,318],[1170,342,1240,410],[1150,372,1100,332],[1060,314,1020,316],[1010,306,985,300]],
+ [[1010,261],[1052,268,1084,284],[1096,318,1150,320],[1170,328,1188,341],[1156,328,1130,330],[1128,350,1142,366],[1110,344,1078,306],[1066,288,1010,261]],
+ [[1172,346],[1200,364,1212,360],[1228,378,1250,376],[1258,360,1224,322],[1310,366,1372,480],[1336,428,1290,408],[1250,392,1208,376],[1200,366,1172,346]],
+ [[1378,455],[1384,498,1407,530],[1424,600,1419,660],[1408,580,1376,508],[1382,490,1378,455]]];
+// 三日月・十字・背側の爪
+const MOON=[[969,304],[925,322,918,352],[927,360,922,372],[914,420,918,412],[945,430,966,476],[972,440,1000,425],[1040,385,1016,340],[1004,336,986,338],[1012,370,1004,398],[985,424,960,422],[934,412,934,370],[942,325,969,304]];
+const CLAW=[[728,414],[790,378,840,366],[856,360,864,353],[855,378,862,385],[850,400,862,424],[846,404,820,402],[770,398,728,414]];
+const CROSS=[[888,254],[891,322,897,336],[904,341,912,342],[896,346,896,362],[912,378,930,376],[960,376,992,379],[960,382,930,384],[904,390,898,404],[896,424,910,431],[898,434,896,440],[890,480,889,527],[884,480,881,440],[878,434,868,431],[880,424,880,404],[872,390,848,384],[872,376,880,362],[880,346,866,342],[874,341,880,336],[886,322,888,254]];
+// 柄（鎌の座標で直接）：ねじれた茨
+const SN=[-14,4,23,42,61,79];
+function snath(q,p){
+ const up=[[-32,.6]],dn=[];
+ SN.forEach((x,i)=>{const s=i%2?1:-1,U=s<0?7.4:4.4,D=s>0?7.4:4.4; // 棘は頭側へ反る。上下で互い違いに大小
+  up.push([x-7,-1.7],[x,-2.4,x+4,-U],[x+3.4,-2.6,x+6,-1.8]);dn.unshift([x+2,2.2,x-6,1.7],[x+4,2.4,x+5,D],[x+7,1.8])});
+ path(q,[...up,[94,-2.6],[102,-4,107,-9],[104,-3],[112,2],[112,9],[106,5,97,4],...dn],1);q.closePath();
+ const lg=q.createLinearGradient(0,-5,0,5);lg.addColorStop(0,C(mix(p.a,p.w,.25),1));lg.addColorStop(.35,C(p.k));lg.addColorStop(1,C(mix(p.k,p.a,.28)));q.fillStyle=lg;q.fill();q.strokeStyle=C(p.o,.92);q.lineWidth=.85;q.stroke();
+ q.strokeStyle=C(p.a,.85);q.lineWidth=.8;q.beginPath();for(let x=-20;x<=100;x+=1.5){const y=Math.sin((x+14)/19*Math.PI)*1.9;x==-20?q.moveTo(x,y):q.lineTo(x,y)}q.stroke();
+}
+function part(q,p,pts,a,b,w){path(q,pts);q.closePath();const A=m(...a),B=m(...b),lg=q.createLinearGradient(A[0],A[1],B[0],B[1]);lg.addColorStop(0,C(mix(p.a,p.w,.5)));lg.addColorStop(.3,C(mix(p.k,p.a,.42)));lg.addColorStop(.7,C(mix(p.k,p.a,.12)));lg.addColorStop(1,C(mix(p.k,p.a,.3)));q.fillStyle=lg;q.fill();q.strokeStyle=C(p.o);q.lineWidth=w||.9;q.stroke()}
+function paint(q,p,K,ghost){q.lineJoin='miter';q.miterLimit=6;q.lineCap='round';
+ // 外側のにじみ
+ q.save();q.shadowColor=C(p.a,.95);q.shadowBlur=7*K;path(q,BLADE);q.closePath();q.fillStyle=C(p.a,.9);q.fill();q.restore();
+ if(!ghost)snath(q,p);else{q.strokeStyle=C(p.a,.8);q.lineWidth=3;q.beginPath();q.moveTo(-28,0);q.lineTo(106,0);q.stroke()}
+ // 骨格の黒い面と、網目状の筋
+ path(q,BODY);q.closePath();q.fillStyle=C(p.k,ghost?.6:.96);q.fill();q.strokeStyle=C(p.a,.9);q.lineWidth=.8;q.stroke();
+ if(!ghost){q.save();path(q,BODY);q.clip();for(const c of CELLS){path(q,c);q.strokeStyle=C(p.a,.4);q.lineWidth=2.4;q.stroke();q.strokeStyle=C(mix(p.a,p.w,.3),.95);q.lineWidth=.8;q.stroke()}q.restore()}
+ // 刃：紫晶。切っ先と刃先へ向かって白く
+ path(q,BLADE);q.closePath();const A=m(1050,440),B=m(1390,770),lg=q.createLinearGradient(A[0],A[1],B[0],B[1]);
+ lg.addColorStop(0,C(mix(p.a,p.d,.45)));lg.addColorStop(.35,C(mix(p.a,p.d,.3)));lg.addColorStop(.72,C(mix(p.a,p.w,.25)));lg.addColorStop(1,C(mix(p.a,p.w,.9)));q.fillStyle=lg;q.fill();
+ q.save();path(q,BLADE);q.closePath();q.clip();
+ if(!ghost){for(const [x,y,r,t] of[[1080,440,15,.5],[1135,430,24,.75],[1165,432,15,.6],[1215,448,18,.65],[1262,462,14,.55],[1300,488,17,.65],[1340,520,14,.55],[1362,556,13,.5],[1382,592,11,.4]]){const c=m(x,y);q.fillStyle=C(mix(p.a,p.d,.75),t);q.beginPath();q.ellipse(c[0],c[1],r*.13,r*.2,.6,0,6.3);q.fill()}
+  q.strokeStyle=C(mix(p.a,p.w,.7),.75);q.lineWidth=.8;for(const c of[[[1100,404],[1112,425,1098,456]],[[1176,414],[1192,440,1182,460]],[[1185,440],[1215,470,1216,482]],[[1240,432],[1244,460,1262,490]],[[1312,476],[1316,505,1302,524]],[[1346,510],[1340,535,1344,556]]]){path(q,c);q.stroke()}}
+ // 刃先の白い光（内側へにじむ）
+ path(q,EDGE);q.strokeStyle=C(mix(p.a,p.w,.45),.5);q.lineWidth=7;q.stroke();q.strokeStyle=C(mix(p.a,p.w,.8),.75);q.lineWidth=3.4;q.stroke();q.restore();
+ path(q,EDGE);q.strokeStyle=C(p.w);q.lineWidth=1.1;q.stroke();
+ path(q,[[1060,436],[1066,424,1085,412],[1100,400,1170,413],[1230,425,1300,475],[1370,520,1405,632]]);q.strokeStyle=C(mix(p.a,p.w,.5),.95);q.lineWidth=.9;q.stroke();
+ if(ghost)return;
+ for(const h of HORNS)part(q,p,h,[h[0][0],h[0][1]],[h[0][0]+190,h[0][1]+90]);
+ part(q,p,CLAW,[728,414],[870,380]);part(q,p,MOON,[950,310],[980,440]);
+ // 三日月から柄へつなぐ爪
+ path(q,[[1022,425],[985,440,980,486],[1000,484,1012,508],[1010,470,1036,448],[1028,440,1022,425]]);q.closePath();q.fillStyle=C(mix(p.k,p.a,.2));q.fill();q.strokeStyle=C(p.o,.9);q.lineWidth=.7;q.stroke();
+ q.save();q.shadowColor=C(p.a,.9);q.shadowBlur=3*K;part(q,p,CROSS,[888,300],[888,470],.9);q.restore();
+ path(q,[[888,358],[908,380],[888,402],[868,380]]);q.closePath();q.fillStyle=C(p.d);q.fill();q.strokeStyle=C(p.w);q.lineWidth=.8;q.stroke();
+ path(q,[[888,366],[890,378,900,380],[890,382,888,394],[886,382,876,380],[886,378,888,366]]);q.closePath();q.fillStyle=C(p.w);q.fill();
+}
+function sprite(c1,c2,big,kind){const k=c1+c2+(big?'L':'S')+kind;let s=SC.cache[k];if(s)return s;
+ const a=rgb(c1),w=rgb(c2),p={a,w:mix(w,[255,255,255],.55),o:mix(a,w,.72),d:mix(a.map(v=>v*.42),[40,0,90],.35),k:mix([9,4,16],a,.05)};
+ const K=big?3:2;s=document.createElement('canvas');s.width=BW*K;s.height=BH*K;const q=s.getContext('2d');q.scale(K,K);q.translate(OX,OY);
+ if(kind=='glow'){q.shadowColor=C(p.a);q.shadowBlur=5*K;path(q,EDGE);q.strokeStyle=C(mix(a,p.w,.35),.9);q.lineWidth=2.4;q.stroke();q.stroke()}
+ else paint(q,p,K,kind=='ghost');
+ return SC.cache[k]=s}
+// 頭から下がる鎖と小さな十字（構えているあいだは重力で垂れ、振っているあいだは柄に沿う）
+function charm(ang,f,dir,c1,c2){const o=m(938,436),busy=P&&(P.rs||P.rsp||P.sc);
+ const a=busy?Math.PI:Math.atan2(Math.cos(ang)*(dir||1),Math.sin(ang)*(dir||1))+Math.sin(T*2.3)*.12;
+ g.save();g.translate(o[0],o[1]);g.rotate(a);g.strokeStyle=c2;g.lineWidth=.8;g.beginPath();for(let i=0;i<4;i++){const x=i*3.4;g.moveTo(x+3,0);g.ellipse(x+1.6,0,1.6,i%2?.4:1,0,0,6.3)}g.stroke();
+ g.fillStyle=c2;g.strokeStyle=c1;g.lineWidth=.5;g.beginPath();g.moveTo(13,0);g.lineTo(17,-1);g.lineTo(18,-3.6);g.lineTo(19.2,-1);g.lineTo(30,0);g.lineTo(19.2,1);g.lineTo(18,3.6);g.lineTo(17,1);g.closePath();g.fill();g.stroke();g.restore()}
+drawScythe=function(px,py,ang,f,al,c1,c2,sc,dir){
+ if(!SC.on||!(al>0))return SC.on?undefined:_old.apply(this,arguments);
+ g.save();try{const big=(sc||1)>1.5,gh=al<=.45;
+  g.translate(px,py);g.scale(f,dir||1);g.rotate(ang);if(sc)g.scale(sc,sc);g.shadowBlur=0;g.globalAlpha*=Math.min(1,al);const A=g.globalAlpha;g.imageSmoothingQuality='high';
+  g.drawImage(sprite(c1,c2,big,gh?'ghost':'full'),-OX,-OY,BW,BH);
+  if(!gh){if(SC.charm)charm(ang,f,dir,c1,c2);
+   g.globalCompositeOperation='lighter';g.globalAlpha=A*(.28+.22*Math.sin(T*5));g.drawImage(sprite(c1,c2,big,'glow'),-OX,-OY,BW,BH)}
+ }catch(e){if(err++<5)console.error('v109',e)}finally{g.restore()}};
+// 初めて振った瞬間に止まらないよう、使う色を先に作っておく
+setTimeout(()=>{try{for(const [a,b,B,ks] of[['#b060ff','#f0e0ff',0,['full','glow']],['#9040e0','#e0c0ff',0,['ghost']],['#b060ff','#e8d0ff',0,['full','ghost','glow']],['#ff5ad0','#ffe0f4',0,['full','ghost','glow']],['#b060ff','#f0e0ff',1,['full','ghost','glow']]])for(const k of ks)sprite(a,b,B,k)}catch(e){}},900);
+// 武器選択・資料集のアイコン（120×50 に収まる向きと大きさ）
+if(window.V83&&V83.ICON)V83.ICON.REAPER=()=>{g.save();g.translate(30,43);g.rotate(-.3);g.scale(.38,.38);drawScythe(0,0,0,1,1,'#b060ff','#f0e0ff',1,1);g.restore()};
+}catch(err){console.error('v109',err)}})();
 </script><script>
 // iPhone向け：消音スイッチが入っていても鳴るようにし、指を離した時点でも音声を起動する
 (function(){function wake(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ainit()}catch(e){}}
