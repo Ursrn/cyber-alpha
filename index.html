@@ -207,6 +207,7 @@ html,body{width:100%;height:100%}body{display:block}
 // [v109] 連打・二本指での画面の拡大を防ぐ（最後の <script>。操作ボタンとゲーム画面だけ、ブラウザのタップ処理を止める）
 // [v110] REAPER 鎌リモデル（drawScythe を丸ごと置き換え。色ごとに画像化して使い回し。判定・全長・持ち位置は不変。window.SC110）
 // [v111] ∅ -PARTS 05「DODECAHEDRON」（SEALED／UNSEALED／Ω。12枚の面＝12の攻撃と個別の破壊、遠距離攻撃の吸収と特性つき反射、Ωの偽装崩壊、FATAL ERROR。window.DOD111、MBS.doDebug）。v87 の embl にアイコンを追加
+// [v112] DODECAHEDRON 戦のBGM「TWELVE SEALS」（bgm/dodecahedron.mp3）＋「FATAL//ERROR」（bgm/dodecahedron_x.mp3：形態変化・Ω・FATAL ERROR のカウントに同期）。window.DOBGM。v89／v92／v95／v97／v108 の監視に DOBGM の条件を追加
 // ============================================================================
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),menu=$('menu'),msg=$('msg');
 // 画面サイズ：スマホでは端末の縦横比に合わせて横の描画幅Wだけを広げる（高さ・拡大率は不変）。PCは従来どおり800。
@@ -12089,7 +12090,7 @@ setInterval(()=>xs(()=>{if(!ok())return;if(M.restoreAt&&AC.currentTime>=M.restor
  if(M.duck&&!M.on&&!M.restoreAt){const b=typeof BOSS!='undefined'?BOSS:null;if(!(b&&b.cube&&!b.dead&&b.cube.cx)&&!(window.CUBE87&&CUBE87.state&&CUBE87.state.dead))duck(false,1)}
  if(M.on&&(typeof state=='undefined'||state!='play'))stopAll(0);
  // 念のため：絞っていないのに通常BGMの音量が戻っていなければ、元の値に直す
- const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
+ const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
 const _st=start;start=function(){xs(()=>{if(ok()&&(M.on||M.duck))stopAll(1)},'st');return _st.apply(this,arguments)};
 const _sc=scr;scr=function(n){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(n=='over')},'scr');return _sc.apply(this,arguments)};
 // CUBE と戦うときに前もって読み込んでおく
@@ -12975,7 +12976,7 @@ M.ev=function(k){if(!ok())return 0;
 setInterval(()=>xs(()=>{if(!ok())return;if(M.restoreAt&&AC.currentTime>=M.restoreAt){M.restoreAt=0;duck(false,1.6)}
  if(M.duck&&!M.on&&!M.restoreAt)duck(false,1);
  if(M.on){const b=typeof BOSS!='undefined'?BOSS:null;if(typeof state=='undefined'||state!='play'||!(b&&b.rs&&!b.dead))stopAll(0)}
- const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
+ const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
 const _st=start;start=function(){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(1)},'st');return _st.apply(this,arguments)};
 const _sc=scr;scr=function(n){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(n=='over')},'scr');return _sc.apply(this,arguments)};
 // ROSETTA と戦うときに前もって読み込んでおく
@@ -14001,7 +14002,7 @@ M.ev=function(k){if(!ok())return 0;
 setInterval(()=>xs(()=>{if(!ok())return;if(M.restoreAt&&AC.currentTime>=M.restoreAt){M.restoreAt=0;duck(false,1.6)}
  if(M.duck&&!M.on&&!M.restoreAt)duck(false,1);
  if(M.on&&(typeof state=='undefined'||state!='play'||!pb()))stopAll(0);
- const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
+ const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
 const _st=start;start=function(){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(1)},'st');return _st.apply(this,arguments)};
 const _sc=scr;scr=function(n){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(n=='over')},'scr');return _sc.apply(this,arguments)};
 // PENROSE と戦うときに前もって読み込んでおく
@@ -14848,7 +14849,7 @@ M.ev=function(k){if(!ok())return 0;
 setInterval(()=>xs(()=>{if(!ok())return;if(M.restoreAt&&AC.currentTime>=M.restoreAt){M.restoreAt=0;duck(false,1.6)}
  if(M.duck&&!M.on&&!M.restoreAt)duck(false,1);
  if(M.on&&(typeof state=='undefined'||state!='play'||!pb()))stopAll(0);
- const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
+ const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
 const _st=start;start=function(){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(1)},'st');return _st.apply(this,arguments)};
 const _sc=scr;scr=function(n){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(n=='over')},'scr');return _sc.apply(this,arguments)};
 // VOYNICH と戦うときに前もって読み込んでおく
@@ -16289,7 +16290,7 @@ M.ev=function(k){if(!ok())return 0;
 setInterval(()=>xs(()=>{if(!ok())return;if(M.restoreAt&&AC.currentTime>=M.restoreAt){M.restoreAt=0;duck(false,1.6)}
  if(M.duck&&!M.on&&!M.restoreAt)duck(false,1);
  if(M.on&&(typeof state=='undefined'||state!='play'||!pb()))stopAll(0);
- const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
+ const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.DOBGM&&(window.DOBGM.duck||window.DOBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
 const _st=start;start=function(){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(1)},'st');return _st.apply(this,arguments)};
 const _sc=scr;scr=function(n){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(n=='over')},'scr');return _sc.apply(this,arguments)};
 // DEADLOCK と戦うときに前もって読み込んでおく
@@ -16435,13 +16436,13 @@ const CFG=window.DOD111={
  PW:1.0,               // 与えるダメージの倍率（全攻撃共通）
  GAP:[1.0,.85,.75],    // 攻撃の間隔（形態ごと・秒）
  SPD:[1,1.06,1.12],    // NORMAL / HARD / RAGE：攻撃全体の進む速さ（予告と判定が同じ割合）
- TR2:3.4,TR3:4.4,      // 形態移行の長さ
+ TR2:3,TR3:4.5,        // 形態移行の長さ（BGM の i2 2小節／morph 3小節）
  PULL:{f6:135,f8:85},  // 引力（px/秒。自機の歩きは 290）
  ZONE:{f2:165,f4:235}, // 圧縮後の移動範囲の半分の幅
  // 吸収と反射：窓が開く間隔／開いている時間／反射1発の強化（たまった量 0〜full で 1〜1+gain 倍）
  ABS:{every:12,open:3.4,first:6,full:60,gain:.7,cap:12},
  // FATAL ERROR：カウント間隔（秒。1秒より長いこと）／標的の耐久／登場までの間／失敗後に赤い画面を保つ時間（死亡は即時に確定）／成功時の隙
- FE:{iv:2.1,hp:[46,34,17],intro:1.5,hold:1.25,stun:4.5,in:.5,out:.42},
+ FE:{iv:2.1,/* BGM の c5〜c1 と同じ長さ */hp:[46,34,17],intro:1.5,hold:1.25,stun:4.5,in:.5,out:.42},
  CAM:[.86,.83,.8],CAM_TR:.74
 };
 const VX={hz:[],sh:[],nz:[],deb:[],txt:null,flash:0,gn:0,lk:null,rg:null,sl:null,fatal:null,dead:null,red:0,tile:0};
@@ -16592,6 +16593,7 @@ function coreDraw(x,y,R,rx,ry,ex,al,spd){const M=rot(rx,ry,0),q=[];for(const b o
 // =====================================================================
 // 4. ボスの生成・AI
 // =====================================================================
+const doBgm=(k)=>{try{if(window.DOBGM)return window.DOBGM.ev(k)||0}catch(x){console.error('v112 bgm',x)}return 0};
 const RB=104;// 外殻の半径
 const FNM=['NOISE IMPACT','DOMAIN COMPRESSION','NOISE BLADE','NOISE OVERLOAD','PHANTOM TRACE','GRAVITY WELL','FRACTAL DIVIDE','OVERWRITE','PENTAGON DOMAIN','FIVEFOLD SHIFT','PENTAGRAM EXECUTION','FATAL ERROR'];
 const NM=i=>'FACE '+String(i+1).padStart(2,'0')+' \u2014 '+FNM[i];
@@ -16828,7 +16830,7 @@ MK.ref=function(e,r){const c=e.dod,h={};for(const k of r.tr)h[k]=1;const pw=1+CF
 // =====================================================================
 // 6. FATAL ERROR
 // =====================================================================
-function startFE(e){const c=e.dod;brk0(e);e.brk=0;VX.hz=[];VX.sh=[];lockView();c.last=11;c.F[11].off=1;c.F[11].gl=1;const m=CFG.FE.hp[e.dfc||0];const f=c.fe={t:-CFG.FE.intro,n:6,hp:m,mhp:m,x:0,y:GY-90,z:1,s:78,rx:0,ry:0,fl:0,crk:0,slots:[],pos:null,nxt:null,pop:9};
+function startFE(e){const c=e.dod;doBgm('fe');brk0(e);e.brk=0;VX.hz=[];VX.sh=[];lockView();c.last=11;c.F[11].off=1;c.F[11].gl=1;const m=CFG.FE.hp[e.dfc||0];const f=c.fe={t:-CFG.FE.intro,n:6,hp:m,mhp:m,x:0,y:GY-90,z:1,s:78,rx:0,ry:0,fl:0,crk:0,slots:[],pos:null,nxt:null,pop:9};
  f.slots=shuf(['L','R','C']);f.slots.splice(1+(Math.random()*2|0),0,'U');f.slots.push('D');if(Math.random()<.5){const i=Math.random()*3|0;[f.slots[i],f.slots[4]]=[f.slots[4],f.slots[i]]}
  c.farT=1;e.inv=1;f.nxt=fePos(e,0);sBig();sNoise(1.5);GT=0;say(DO_D.nm,'[ FATAL ERROR ] ……壊セナケレバ、終ワリダ。',2.6);VX.txt={s:'FATAL ERROR',sub:'DESTROY THE PENTAGON',t:0,d:CFG.FE.intro+.2,red:1}}
 // 右端は操作ボタンに隠れるので、画面幅の約74%までに収める
@@ -16839,7 +16841,7 @@ function feTick(e,dt){const c=e.dod,f=c.fe,F=CFG.FE;e.st=0;e.mk=0;e.brk=0;e.brkT
  // カウントは通常速度の時間で進む（難易度で速くならない。間隔は CFG.FE.iv）
  if(f.t<0){f.x=f.nxt.x;f.y=GY-150;f.z=1.6;e.inv=1;seatFE(e);return}
  const i=Math.floor(f.t/F.iv),lt=f.t-i*F.iv,n=5-i;
- if(n!=f.n){if(n<=0){fatal(e);return}f.n=n;f.pop=0;f.pos=f.nxt;f.nxt=null;sCount(n);const k=6-n;shake=Math.max(shake,8+k*5);VX.red=.25+k*.1;hst=Math.max(hst,.03+k*.008);if(k>=3)sNoise(.8+k*.2)}
+ if(n!=f.n){if(n<=0){fatal(e);return}f.n=n;f.pop=0;f.pos=f.nxt;f.nxt=null;doBgm('c'+n);sCount(n);const k=6-n;shake=Math.max(shake,8+k*5);VX.red=.25+k*.1;hst=Math.max(hst,.03+k*.008);if(k>=3)sNoise(.8+k*.2)}
  if(lt<F.in){const k=eIn(lt/F.in);f.x=lerp(vmid(),f.pos.x,.35+.65*k);f.y=lerp(GY-190,f.pos.y,k);f.z=lerp(1.5,0,k);f.ry=(1-k)*6;f.rx=(1-k)*2;if(lt+dt>=F.in&&!f.ar){f.ar=1;sSlam(1);shake=Math.max(shake,12)}}
  else if(lt<F.iv-F.out){f.ar=0;f.x=f.pos.x;f.y=f.pos.y+Math.sin(f.t*4)*3;f.z=0;f.ry=Math.sin(f.t*2.3)*.28;f.rx=Math.sin(f.t*1.7)*.16}
  else{// 予兆：次の位置に輪郭が出て、標的が奥へ退く
@@ -16849,15 +16851,15 @@ function feTick(e,dt){const c=e.dod,f=c.fe,F=CFG.FE;e.st=0;e.mk=0;e.brk=0;e.brkT
 function seatFE(e){const f=e.dod.fe,p=proj(f.x,f.y,f.z),s=f.s*1.7;e.x=p[0];e.w=e.h=s;e.y=p[1]+s/2}
 function feHit(e,d){const c=e.dod,f=c.fe;if(!f||f.done||VX.fatal)return;const v=Math.min(d,CFG.FE.cap||1e9);f.hp-=v;f.fl=.08;f.crk=f.hp/f.mhp<.34?2:f.hp/f.mhp<.72?1:0;if(!(f.dn>T)){f.dn=T+.09;DN.push({x:f.x+rnd(-30,30),y:f.y-f.s-8,v:Math.max(1,Math.round(CL(v/f.mhp,0,1)*100))+'%',l:.7,c:'#fff'})}if(f.hp<=0)feWin(e)}
 // 破壊成功：その場で FATAL ERROR を終わらせる。c.fe を消すので、カウントの続き（即死）はどこからも呼ばれない
-function feWin(e){const c=e.dod,f=c.fe;f.done=1;const x=f.x,y=f.y,wq=scrPos(x,y);c.fe=null;c.feDone=1;c.F[11].br=1;c.F[11].off=0;c.farT=0;VX.lk=null;VX.red=0;VX.hz=[];VX.sh=[];shatter(x,y,f.s,11,1);sBig();VX.flash=.5;VX.win={t:0,q:wq};VX.txt={s:'ERROR RESOLVED',sub:'FACE 12 DESTROYED',t:0,d:1.8};e.w=DO_D.w;e.h=DO_D.h;e.y=GY;c.bx=clampV(P.x+(x>P.x?1:-1)*210,130);e.x=c.bx;e.inv=0;e.st=Math.max(e.st||0,CFG.FE.stun);c.bag=[];c.bt=1}
+function feWin(e){const c=e.dod,f=c.fe;f.done=1;const x=f.x,y=f.y,wq=scrPos(x,y);c.fe=null;c.feDone=1;doBgm('win');c.F[11].br=1;c.F[11].off=0;c.farT=0;VX.lk=null;VX.red=0;VX.hz=[];VX.sh=[];shatter(x,y,f.s,11,1);sBig();VX.flash=.5;VX.win={t:0,q:wq};VX.txt={s:'ERROR RESOLVED',sub:'FACE 12 DESTROYED',t:0,d:1.8};e.w=DO_D.w;e.h=DO_D.h;e.y=GY;c.bx=clampV(P.x+(x>P.x?1:-1)*210,130);e.x=c.bx;e.inv=0;e.st=Math.max(e.st||0,CFG.FE.stun);c.bag=[];c.bt=1}
 // 失敗：通常のダメージ処理（無敵・シールド・カウンター・軽減）を一切通さず、その場で体力を 0 に確定する
-function fatal(e){const c=e.dod;if(!P||state!='play'||!c.fe||c.fe.done)return;c.fe.n=0;VX.fatal={t:0};P.hp=0;P.dh=0;P.sh=0;P.um=null;P.cbGone=1;hst=CFG.FE.hold;hideCtl(1);sFatal();try{if(navigator.vibrate)navigator.vibrate(300)}catch(x){}}
+function fatal(e){const c=e.dod;if(!P||state!='play'||!c.fe||c.fe.done)return;c.fe.n=0;VX.fatal={t:0};P.hp=0;P.dh=0;P.sh=0;P.um=null;P.cbGone=1;hst=CFG.FE.hold;hideCtl(1);doBgm('ng');sFatal();try{if(navigator.vibrate)navigator.vibrate(300)}catch(x){}}
 function fatalEnd(){VX.fatal=null;hideCtl(0);if(!P||state!='play')return;P.hp=0;state='over';try{sOver()}catch(x){}best=Math.max(best,score)}
 
 // =====================================================================
 // 7. 形態移行
 // =====================================================================
-function startTr(e,p){const c=e.dod;c.tr={p,t:0};e.inv=1;EB.length=0;VX.hz=[];VX.sh=[];VX.nz=[];c.ab.on=0;c.ab.t=CFG.ABS.first;c.ab.amt=0;c.ab.n=0;c.ab.tr={};c.ab.wp={};c.ref=null;barShat(c,c.ph);say(DO_D.nm,DO_D.l[p-1],3.4);GT=0;sStone();sWarn()}
+function startTr(e,p){const c=e.dod;c.tr={p,t:-Math.min(1.6,doBgm(p==2?'p2':'morph'))};e.inv=1;EB.length=0;VX.hz=[];VX.sh=[];VX.nz=[];c.ab.on=0;c.ab.t=CFG.ABS.first;c.ab.amt=0;c.ab.n=0;c.ab.tr={};c.ab.wp={};c.ref=null;barShat(c,c.ph);say(DO_D.nm,DO_D.l[p-1],3.4);GT=0;sStone();sWarn()}
 function trTick(e,dt){const c=e.dod,q=c.tr;q.t+=dt;const t=q.t,D=q.p==2?CFG.TR2:CFG.TR3;c.pulse=1;c.ry+=dt*(1+t*2.2);shake=Math.max(shake,1+t*1.6);c.bx+=(clampV(P.x+(c.bx>P.x?1:-1)*270,130)-c.bx)*Math.min(1,dt);
  if(q.p==2){// 封印が解ける：前の4枚が光を失い、すべての面が外へ開く
   if(!q.a&&t>.9){q.a=1;sSlam(1.2);c.opT=1}for(let i=0;i<4;i++)if(t>1.2+i*.32&&!(q.b>i)){q.b=i+1;sStone();sNoise(.5);c.F[i].sp=1;c.F[i].gl=1}}
@@ -17009,7 +17011,7 @@ const _tct=tcamTick;tcamTick=function(dt){const e=doBoss();if(!(P&&state=='play'
  TCAM.z+=(tz-TCAM.z)*Math.min(1,dt*(e?1.4:.9));TCAM.lead+=(lead-TCAM.lead)*Math.min(1,dt*1.7)};
 const _st=start;start=function(){resetVX();return _st.apply(this,arguments)};
 const _sc=scr;scr=function(n){xs(()=>{if(n!='weapon')resetVX()},'scr');return _sc.apply(this,arguments)};
-const _gd=godDeath;godDeath=function(e){const r=_gd.apply(this,arguments);try{if(isDo(e)){const c=e.dod;GT=0;e.fl=0;c.atk=null;c.fe=null;c.tr=null;if(c.U){uKill(c.U);c.U=null}VX.hz=[];VX.sh=[];VX.nz=[];VX.lk=null;VX.rg=null;VX.sl=null;VX.txt=null;const o=GDS[GDS.length-1];if(o&&o.gi==e.gi){o.dod=e;o.x=c.bx}VX.dead={t:0}}}catch(x){console.error('v111 death',x)}return r};
+const _gd=godDeath;godDeath=function(e){const r=_gd.apply(this,arguments);try{if(isDo(e)){const c=e.dod;GT=0;e.fl=0;c.atk=null;c.fe=null;c.tr=null;if(c.U){uKill(c.U);c.U=null}VX.hz=[];VX.sh=[];VX.nz=[];VX.lk=null;VX.rg=null;VX.sl=null;VX.txt=null;const o=GDS[GDS.length-1];if(o&&o.gi==e.gi){o.dod=e;o.x=c.bx}VX.dead={t:0};doBgm('end')}}catch(x){console.error('v111 death',x)}return r};
 // 撃破：残った外殻がすべて砕け、黒い破片だけが残る → 一つに寄り集まりかけて、闇に沈む（全体の姿は見せない）
 const _dgds=drawGDS;drawGDS=function(){const mine=[];try{GDS=GDS.filter(o=>{const d=GODS[o.gi];if(o.dod||(d&&d.id=='dodecahedron')){mine.push(o);return false}return true})}catch(x){}_dgds.apply(this,arguments);
  for(const o of mine)xs(()=>{const dt=PAUSE?0:dtG;o.t+=dt;const t=o.t,e=o.dod;if(!e||!e.dod)return;const c=e.dod,x=o.x-cam,y=c.by;c.ry+=dt*(1+t);
@@ -17082,6 +17084,73 @@ MBS.doDebug={VX,CFG,MK,GEO,hzIn,tileId,tilePath,proj,bodyC,threat:w=>doThreat(w)
  form:p=>{const e=doBoss(),c=e.dod;stopAtk(e,1);c.fe=null;c.tr=null;e.hp=Math.min(e.hp,e.mhp*[1,CFG.P2,CFG.P3][p-1]);for(let i=0;i<(p-1)*4;i++)c.F[i].sp=1;if(p==3)for(let i=0;i<4;i++)c.shed[i]=1;c.opT=[0,1,.45][p-1];c.tr={p,t:99};trTick(e,0)},
  tr:p=>{const e=doBoss();stopAtk(e,1);if(p==3)e.dod.ph=2;startTr(e,p)},fe:()=>{const e=doBoss();stopAtk(e,1);e.dod.F[11].br=0;e.dod.feDone=0;startFE(e)},stop:()=>stopAtk(doBoss(),1),brk:i=>{const e=doBoss();e.dod.F[i].hp=0;faceBreak(e,i)},
  ref:(tr,amt)=>{const e=doBoss();stopAtk(e,1);return begin(e,'ref',{amt:amt||60,tr,wp:[]})},open:()=>{const b=doBoss().dod.ab;b.on=0;b.t=0},noAtk:()=>{const c=doBoss().dod;stopAtk(doBoss(),1);c.bt=1e9;c.ab.t=1e9}};
+})();
+// ===== v112: DODECAHEDRON 戦のBGM「TWELVE SEALS」（SEALED）＋「FATAL//ERROR」（UNSEALED・Ω・FATAL ERROR）=====
+// 音源：bgm/dodecahedron.mp3（175 BPM・5拍子。曲一覧に追加し、godTrk が DODECAHEDRON のときだけ返す）
+//       bgm/dodecahedron_x.mp3（200 BPM・5拍子。i2 2小節＝UNSEALED への変化 3.0秒 → p2 32小節ループ → morph 3小節＝Ω への変化 4.5秒 → fin 32小節ループ
+//        → fe 1小節＝FATAL ERROR の導入 1.5秒 → c5〜c1 各7拍＝カウント間隔 2.1秒 → win で fin へ戻る／ng で断絶 → end 終止音）
+// カウント間隔 DOD111.FE.iv を変えるときは、c5〜c1 の長さ（7拍）も合わせて書き出し直す。仕組みは v108（DEADLOCK）と同じ。読み込めないときは通常BGMのまま進む。
+(function(){
+const xs=(f,t)=>{try{return f()}catch(e){console.error('v112 '+(t||''),e)}};
+const BAR=1.5;// 200 BPM・5拍子の1小節
+const META={"i2": [0, 3], "p2": [4.5, 52.5], "morph": [52.5, 57], "fin": [58.5, 106.5], "win": [57, 106.5], "end": [109.5, 113.9], "fe": [114.1, 116.2], "c5": [116.5, 119.15], "c4": [119.4, 122.05], "c3": [122.3, 124.95], "c2": [125.2, 127.85], "c1": [128.1, 130.75]};META.pre=.2;META.bar=BAR;
+const GAIN=2.0;
+const M={file:'bgm/dodecahedron_x.mp3',meta:META,buf:null,ld:null,fail:0,on:0,g:null,cur:null,t0:0,duck:0,restoreAt:0,stage:''};
+window.DOBGM=M;
+const ok=()=>typeof AC!='undefined'&&AC&&typeof bgmG!='undefined'&&bgmG;
+function decode(ab){return new Promise((res,rej)=>{try{const p=AC.decodeAudioData(ab.slice(0),res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}})}
+function onset(b){const d=b.getChannelData(0),n=Math.min(d.length,Math.floor(b.sampleRate*1.2));for(let i=0;i<n;i++)if(Math.abs(d[i])>.05)return i/b.sampleRate;return META.pre}
+function load(){if(M.buf||M.fail)return M.ld||Promise.resolve(M.buf);if(M.ld)return M.ld;if(!ok())return Promise.resolve(null);
+ M.ld=fetch(M.file).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(decode).then(b=>{M.buf=b;M.on0=onset(b);return b})
+  .catch(e=>{M.fail=1;console.warn('v112 dodecahedron bgm unavailable',e);return null});return M.ld}
+M.load=load;
+const bt=t=>t+(M.on0==null?META.pre:M.on0);
+function bus(){if(!M.g){M.g=AC.createGain();M.g.gain.value=GAIN;M.g.connect(bgmG)}return M.g}
+function src(sec,when,loop,fadeIn){const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=M.buf;s.connect(gn);gn.connect(bus());
+ const a=META[sec];if(loop){const L=META[loop];s.loop=true;s.loopStart=bt(L[0]);s.loopEnd=bt(L[1])}
+ if(fadeIn){gn.gain.setValueAtTime(0,when);gn.gain.linearRampToValueAtTime(1,when+fadeIn)}
+ s.start(when,bt(a[0]),loop?undefined:(a[1]-a[0]));return{s,g:gn,sec}}
+function stopSrc(o,when,fade){if(!o)return;const w=Math.max(AC.currentTime,when);try{o.g.gain.cancelScheduledValues(w);o.g.gain.setValueAtTime(o.g.gain.value,w);o.g.gain.linearRampToValueAtTime(0,w+(fade||.03));o.s.stop(w+(fade||.03)+.02)}catch(e){}
+ setTimeout(()=>{try{o.s.disconnect();o.g.disconnect()}catch(e){}},Math.max(0,(w-AC.currentTime+(fade||.03))*1000)+300)}
+function spG(){const SP=window.BGM_SP;return SP&&SP.g?SP.g:null}
+function duck(on,dur){const g=spG();M.duck=on?1:0;if(!g)return;const t=AC.currentTime,d=dur||.6;M.dkEnd=t+d;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(Math.max(.0001,g.gain.value),t);g.gain.linearRampToValueAtTime(on?.0001:GAIN,t+d);g.gain.setValueAtTime(on?.0001:GAIN,t+d+.01)}catch(e){}}
+function nextBar(){const q=META.bar,now=AC.currentTime+.08;return M.t0+Math.ceil((now-M.t0)/q)*q}
+function stopAll(fast){M.pend=0;if(M.cur){stopSrc(M.cur,AC.currentTime,fast?.02:.4);M.cur=null}M.on=0;M.restoreAt=0;if(M.duck)duck(false,fast?.25:1.2)}
+M.stopAll=()=>{if(ok())stopAll(1)};
+const pb=()=>{const b=typeof BOSS!='undefined'?BOSS:null;return b&&b.dod&&!b.dead?b:null};
+// v111 の DODECAHEDRON から呼ばれる。'morph' は「morph 区間が実際に鳴り始めるまでの秒数」を返す（演出をその瞬間に合わせる）
+M.ev=function(k){if(!ok())return 0;
+ if(k=='p2'){const SP=window.BGM_SP;if(SP&&SP.mode==='synth')return 0;
+  if(!M.buf&&!M.fail){M.pend=1;load().then(()=>xs(()=>{if(!M.pend)return;M.pend=0;const b=pb();if(!M.buf||M.on||state!='play'||!b)return;
+   // 読み込みが変化に間に合わなかったとき：区間の頭からフェードイン
+   duck(true,.8);const t=AC.currentTime+.05;if(b.dod.ph==3&&!b.dod.tr){M.t0=t-META.fin[0];M.cur=src('fin',t,'fin',.8)}else{M.t0=t-META.p2[0];M.cur=src('p2',t,'p2',.8)}M.on=1},'late'));return 0}
+  if(M.fail)return 0;
+  duck(true,.4);const t=AC.currentTime+.05;M.t0=t;if(M.cur)stopSrc(M.cur,t,.05);M.cur=src('i2',t,'p2',.01);M.on=1;M.stage='p2';return 0}
+ if(!M.on)return 0;
+ if(k=='morph'){const w=nextBar();const old=M.cur;M.cur=src('morph',w,'fin',.004);stopSrc(old,w,.04);M.stage='fin';return Math.max(0,w-AC.currentTime)}
+ // FATAL ERROR：導入とカウント1つごとに、独立した区間を鳴らす。ゲーム側の数字が変わった瞬間に始めるので、ヒットストップなどで遅れても曲と数字がずれない
+ if(k=='fe'||/^c[1-5]$/.test(k)){const w=AC.currentTime+.012,old=M.cur;M.cur=src(k,w,null,.002);stopSrc(old,w,.07);M.stage='fe';return 0}
+ // 標的を破壊：最終形態の頭から、そのまま再開
+ if(k=='win'){const w=AC.currentTime+.02,old=M.cur;M.cur=src('win',w,'fin',.004);stopSrc(old,w,.05);M.t0=w;M.stage='fin';return 0}
+ // 即死：音楽を断ち切る（残るのは断絶音だけ）
+ if(k=='ng'){stopSrc(M.cur,AC.currentTime,.02);M.cur=null;M.on=0;M.restoreAt=AC.currentTime+3;return 0}
+ if(k=='end'){const w=AC.currentTime+.02;const old=M.cur;M.cur=null;stopSrc(old,w,.06);src('end',w,null,.004);M.on=0;M.restoreAt=w+4.2;return 0}
+ return 0};
+setInterval(()=>xs(()=>{if(!ok())return;if(M.restoreAt&&AC.currentTime>=M.restoreAt){M.restoreAt=0;duck(false,1.6)}
+ if(M.duck&&!M.on&&!M.restoreAt)duck(false,1);
+ if(M.on&&(typeof state=='undefined'||state!='play'||!pb()))stopAll(0);
+ const g=spG();if(g&&!M.duck&&!M.on&&AC.currentTime>(M.dkEnd||0)+.3&&!(window.VYBGM&&(window.VYBGM.duck||window.VYBGM.on))&&!(window.DLBGM&&(window.DLBGM.duck||window.DLBGM.on))&&!(window.CXBGM&&(window.CXBGM.duck||window.CXBGM.on))&&!(window.RDBGM&&(window.RDBGM.duck||window.RDBGM.on))&&!(window.PNBGM&&(window.PNBGM.duck||window.PNBGM.on))&&Math.abs(g.gain.value-GAIN)>.02){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(GAIN,AC.currentTime)}catch(e){}}},'watch'),250);
+const _st=start;start=function(){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(1)},'st');return _st.apply(this,arguments)};
+const _sc=scr;scr=function(n){xs(()=>{if(ok()&&(M.on||M.duck||M.restoreAt))stopAll(n=='over')},'scr');return _sc.apply(this,arguments)};
+// DODECAHEDRON と戦うときに前もって読み込んでおく
+const _gs=godSpawn;godSpawn=function(i){const r=_gs.apply(this,arguments);xs(()=>{if(GODS[i]&&GODS[i].id=='dodecahedron')load()},'pre');return r};
+// 曲一覧（SOUNDTRACK 画面）に2曲を追加。既存の曲の番号は変えない（セーブ互換）
+xs(()=>{const ST=window.BGM_TRACKS;if(!ST)return;
+ const ADD=[{"s": "dodecahedron", "n": "TWELVE SEALS", "g": "Cathedral Organ × Neurofunk (5/4)", "b": 175, "d": "∅ -PARTS 05 DODECAHEDRON", "ls": 15.628571, "le": 97.914285, "sec": 97.914, "e": [0.105, 0.116, 0.096, 0.079, 0.107, 0.091, 0.073, 0.095, 0.094, 0.088, 0.078, 0.109, 0.099, 0.086, 0.114, 0.14, 0.124, 0.123, 0.142, 0.137, 0.14, 0.137, 0.162, 0.138, 0.155, 0.171, 0.16, 0.186, 0.19, 0.111, 0.172, 0.156, 0.169, 0.148, 0.157, 0.156, 0.16, 0.197, 0.171, 0.181, 0.174, 0.171, 0.167, 0.147, 0.185, 0.168, 0.173, 0.167, 0.165, 0.163, 0.127, 0.19, 0.15, 0.183, 0.173, 0.171, 0.168, 0.146, 0.187, 0.144, 0.181, 0.156, 0.169, 0.163, 0.145, 0.188, 0.17, 0.183, 0.173, 0.171, 0.181, 0.134, 0.184, 0.159, 0.174, 0.161, 0.176, 0.16, 0.16, 0.196, 0.173, 0.184, 0.183, 0.174, 0.179, 0.162, 0.188, 0.173, 0.178, 0.181, 0.168, 0.17, 0.147, 0.192, 0.163, 0.192, 0.176, 0.176, 0.178, 0.164, 0.191, 0.151, 0.182, 0.166, 0.179, 0.165, 0.148, 0.19, 0.168, 0.184, 0.177, 0.178, 0.182, 0.163, 0.127, 0.097, 0.091, 0.084, 0.083, 0.099, 0.107, 0.101, 0.086, 0.083, 0.092, 0.087, 0.105, 0.108, 0.104, 0.081, 0.093, 0.087, 0.086, 0.104, 0.112, 0.1, 0.09, 0.087, 0.084, 0.079, 0.109, 0.13, 0.121, 0.124, 0.139, 0.124, 0.14, 0.132, 0.144, 0.143, 0.142, 0.193, 0.206, 0.217, 0.225, 0.161, 0.181, 0.17, 0.206, 0.17, 0.172, 0.199, 0.176, 0.198, 0.178, 0.229, 0.192, 0.18, 0.209, 0.171, 0.191, 0.174, 0.215, 0.183, 0.182, 0.208, 0.167, 0.191, 0.17, 0.233, 0.192, 0.185, 0.208, 0.174, 0.179, 0.146, 0.221, 0.178, 0.177, 0.205, 0.167, 0.191, 0.172, 0.23, 0.192, 0.178, 0.184, 0.116, 0.167, 0.148]}, {"s": "dodecahedron_x", "n": "FATAL//ERROR", "g": "Cathedral Speedcore × Glitch (5/4)", "b": 200, "d": "∅ -PARTS 05 DODECAHEDRON — UNSEALED / Ω / FATAL ERROR", "ls": 58.7, "le": 106.7, "sec": 132.3, "e": [0.116, 0.103, 0.103, 0.143, 0.16, 0.171, 0.165, 0.163, 0.17, 0.166, 0.166, 0.165, 0.166, 0.18, 0.16, 0.161, 0.161, 0.163, 0.165, 0.161, 0.159, 0.165, 0.177, 0.174, 0.166, 0.163, 0.162, 0.169, 0.173, 0.163, 0.165, 0.175, 0.164, 0.162, 0.162, 0.165, 0.159, 0.164, 0.163, 0.164, 0.176, 0.144, 0.133, 0.15, 0.145, 0.16, 0.147, 0.154, 0.144, 0.15, 0.15, 0.145, 0.144, 0.146, 0.147, 0.134, 0.139, 0.156, 0.165, 0.177, 0.17, 0.168, 0.173, 0.166, 0.171, 0.169, 0.167, 0.176, 0.171, 0.163, 0.161, 0.17, 0.167, 0.161, 0.163, 0.166, 0.174, 0.176, 0.17, 0.16, 0.135, 0.121, 0.11, 0.109, 0.134, 0.173, 0.162, 0.19, 0.18, 0.18, 0.176, 0.185, 0.176, 0.18, 0.183, 0.184, 0.184, 0.175, 0.181, 0.178, 0.177, 0.179, 0.176, 0.182, 0.191, 0.196, 0.193, 0.185, 0.19, 0.184, 0.182, 0.206, 0.23, 0.23, 0.185, 0.189, 0.191, 0.185, 0.182, 0.18, 0.202, 0.231, 0.244, 0.161, 0.15, 0.186, 0.169, 0.178, 0.173, 0.172, 0.169, 0.172, 0.159, 0.165, 0.191, 0.177, 0.183, 0.182, 0.179, 0.192, 0.205, 0.203, 0.195, 0.191, 0.187, 0.189, 0.187, 0.194, 0.234, 0.236, 0.196, 0.184, 0.192, 0.187, 0.185, 0.184, 0.187, 0.235, 0.236, 0.201, 0.185, 0.108, 0.02, 0.005, 0.002, 0.093, 0.17, 0.167, 0.148, 0.105, 0.038, 0.015, 0.079, 0.157, 0.149, 0.068, 0.141, 0.139, 0.119, 0.08, 0.101, 0.172, 0.146, 0.135, 0.036, 0.192, 0.183, 0.172, 0.102, 0.167, 0.239, 0.229, 0.194, 0.073, 0.267, 0.249, 0.248, 0.092, 0.021, 0.007]}];
+ const idx={};for(const T of ADD){let i=ST.findIndex(t=>t.s==T.s);
+  if(i<0){const fb=TRK[ST.findIndex(t=>t.s=='boss')]||TRK[0];ST.push(T);i=ST.length-1;TN.push(T.n);BPMS.push(T.b);TIN.push([T.n,T.b+' BPM',T.g+' / '+T.d]);TRK.push(fb);if(NOCYC.indexOf(i)<0)NOCYC.push(i)}idx[T.s]=i}
+ window.DODECA_TK=idx;
+ const _gt=godTrk;godTrk=function(gi){const d=GODS[gi];if(d&&d.id=='dodecahedron'&&idx.dodecahedron!=null)return idx.dodecahedron;return _gt.apply(this,arguments)}},'tracks');
 })();
 </script><script>
 // ===== v109: 連打・二本指で画面が拡大しないようにする（iPhone の Safari／ホーム画面版が主な対象） =====
