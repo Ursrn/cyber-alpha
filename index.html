@@ -215,6 +215,8 @@ html,body{width:100%;height:100%}body{display:block}
 // [v117] UNTERMINATED 03「DATARACE」（window.RAC117、MBS.rcDebug）。v87 の embl にアイコン
 // [v118] DATARACE 戦のBGM「FIRST WRITER」（bgm/datarace.mp3）＋「PHOTO FINISH」（bgm/datarace_x.mp3）。window.RCBGM。他のボス曲の監視に RCBGM の条件を追加
 // [v119] PANTHEON REMODEL（RA〜ANUBIS の6体：姿・攻撃・登場・撃破を全面刷新。固有の大技つき。window.PAN119、戦闘中の状態は e.g19）＋ 機械神8体の紋章（window.EM119。v23／v77 の embl から呼ぶ）
+// [v120] SYSTEM DOWN（負けた画面）リモデル：ボスの残りHP・自己ベストとの差・武器変更（SAVE.tries、window.SD120）＋ 画面の揺れの設定（localStorage 'cyberalpha_shake'）
+// [v121] LONGINATE TORMENT「聖痕穿天」（独立したブロックではなく v99 の中の [11]。LGN.torment、貫徹ゲージ P.lgPc、P.um.k='lgt'）
 // ============================================================================
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),menu=$('menu'),msg=$('msg');
 // 画面サイズ：スマホでは端末の縦横比に合わせて横の描画幅Wだけを広げる（高さ・拡大率は不変）。PCは従来どおり800。
@@ -3781,7 +3783,7 @@ const WNOTE=['高周波で刃を震わせ、装甲ごと断ち切る近接武装
  '逆手に握る双短剣。斬撃と刺突を絶え間なく重ね、背後を取った一瞬で仕留める暗殺者の得物。'];
 // ULTIMATE designations (in-game cut-in labels; GRAVOID per decided spec)
 const WULT=[[['斬撃の嵐','ULTIMATE']],[['SHELL STORM','通常時'],['POINT BLANK','ボス戦時']],[['ORBITAL BARRAGE','通常時'],['SIX GUN SALVO','ボス戦時']],[['DRONE SWARM','通常時'],['FUSION CANNON','ボス戦時']],[['Sch≡Walzer','通常時'],['SINGULARITY FIST','ボス戦時']],[['PHASE REAPER','ULTIMATE']],[['SHADOW PROTOCOL','ULTIMATE']],[['VIPER SPIRAL','ULTIMATE']],[['最大出力解放','ULTIMATE']],[['ABYSSAL CATASTROPHE','ULTIMATE']]];
-const WTORM={0:['TORMENT','極闇','COUNTERを1戦闘で6回成功させて「魔刀」状態になると、ULTボタンがTORMENTに変化する。'],5:['TORMENT','魂の収穫','敵を撃破して魂を集め、規定数('+SOUL.req+')に達するとULTボタンでTORMENTを発動できる。']};
+const WTORM={0:['TORMENT','極闇','COUNTERを1戦闘で6回成功させて「魔刀」状態になると、ULTボタンがTORMENTに変化する。'],5:['TORMENT','魂の収穫','敵を撃破して魂を集め、規定数('+SOUL.req+')に達するとULTボタンでTORMENTを発動できる。'],12:['TORMENT','聖痕穿天','溜めた突き・穿孔突進・BURST などを当てて貫徹ゲージを100%にすると、ULTボタンでTORMENTを発動できる。五つの環を貫いて突き抜け、槍を納めた瞬間に軸線ごと炸裂する。']};
 const BCD=()=>[2.5,6,7,6.5,7,9,8.5,VIP.bcd,(window.BSK?window.BSK.bcd:10),(window.ABY?window.ABY.bcd:8),(window.TRM?window.TRM.bcd:3),(window.VNQ?window.VNQ.bcd:1),(window.LGN?window.LGN.bcd:7)];window.AK_WULT=WULT; // v75: VΛNQUISHのBURST CD／固有技名を後から登録できるように
 // combat systems
 const SYS=[
@@ -3798,7 +3800,7 @@ const SYS=[
   ex:()=>'クールダウン　'+WP.map((w,i)=>WNM[i]+' '+BCD()[i]+'秒').join(' / ')},
  {k:'ult',n:'ULTIMATE',jp:'アルティメット',ic:'ult',ov:'ゲージを100まで溜めると発動できる、各武器の最大火力技。',cd:()=>'敵へのダメージと撃破でゲージが溜まる。GRAVOIDは蓄積効率が低い。',
   ef:()=>'武器ごとに専用の演出と効果。SHOTGUN・RIFLE・GATLING・GRAVOIDはボス戦時に専用の技へ変化する。',op:'ULTボタン（キーボード：E / L）。',rl:'ボスへの決定打。BREAKに合わせると効果が大きい。',ex:()=>''},
- {k:'torm',n:'TORMENT',jp:'トーメント',ic:'trm',ov:'通常のULTIMATEとは別系統の強化技。特定の武器が、条件を満たしたときだけ使える。',cd:()=>`BLADE：COUNTERを1戦闘で6回成功させ「魔刀」状態にする（ULTボタンがTORMENTに変わる）。REAPER：敵を撃破して魂を${SOUL.req}集める。`,
+ {k:'torm',n:'TORMENT',jp:'トーメント',ic:'trm',ov:'通常のULTIMATEとは別系統の強化技。特定の武器が、条件を満たしたときだけ使える。',cd:()=>`BLADE：COUNTERを1戦闘で6回成功させ「魔刀」状態にする（ULTボタンがTORMENTに変わる）。REAPER：敵を撃破して魂を${SOUL.req}集める。LONGINATE：技を当てて貫徹ゲージを100%にする。`,
   ef:()=>'BLADEは闇の巨大斬撃と衝撃波で画面を薙ぎ払う。REAPERは集めた魂を解放して周囲を連続で刈り取る。',op:'条件を満たした状態でULTボタン。',rl:'積み重ねた行動への報酬となる、通常のULTIMATEを超える一撃。',ex:()=>'対応武器　BLADE / REAPER（他の武器には未実装）'}];
 const WORLD=[
  {id:'title',n:'CYBER;ALPHA',jp:'世界の名',body:()=>`<p>セミコロンは、プログラミングで命令の終わりを示す記号。</p><p class="ak-q">Cyberが終わり、Alphaが始まる。</p><p>この世界の名には、ひとつの時代の終端と、新たな始まりが刻まれている。</p>`},
@@ -9715,6 +9717,7 @@ const _st=start;start=function(...a){Q.b=[];Q.tr=[];Q.fl=[];Q.sh=[];Q.ex=[];Q.dr
   if(t=='m'){P.dk=1;P.cn=6;P.ug=100;return true} // BLADE：魔刀（ダークフォーム）＋カウンター6＋ULT満タン（魔刀トーメントはULTから出るため）
   if(t=='x'&&typeof SOUL!='undefined'){P.souls=SOUL.req;return true} // REAPER：魂を最大まで
   if(t=='y'&&window.ABY&&ABY.torment&&ABY.torment.fill){ABY.torment.fill();return true} // ABYSS：侵食ゲージ100%
+  if(t=='l'&&window.LGN&&LGN.torment){LGN.torment.fill();return true} // LONGINATE：貫徹ゲージ100%
   return false}
  function note(ok){try{DN.push({x:P.x,y:P.y-96,v:ok?'TORMENT CHARGED':'NO TORMENT',l:.9,c:ok?'#d8a8ff':'#888'})}catch(e){}}
  const _b=buildFpm;buildFpm=function(){_b.apply(this,arguments);const m=document.getElementById('fpm');if(!m)return;const g0=m.querySelector('.fpg');if(!g0||g0.querySelector('[data-a="torm"]'))return;
@@ -15050,7 +15053,7 @@ function idle(){const run=Math.abs(P.vx)>30,air=P.y<GY-6;if(air)return{ang:.2,ls
 const near=a=>{while(a>Math.PI)a-=6.283;while(a<-Math.PI)a+=6.283;return a};
 function mix(a,b,u){return{ang:a.ang+near(b.ang-a.ang)*u,ls:lerp(a.ls,b.ls,u),dx:lerp(a.dx,b.dx,u),dy:lerp(a.dy,b.dy,u),back:u>.5?b.back:a.back,zs:lerp(a.zs||1,b.zs||1,u)}}
 function act(d,u){if(d.ty=='h')return hz(lerp(d.th0,d.th1,eio(u*.94+.03)),d.tilt);if(d.ty=='v'){const k=eio(u),th=lerp(d.a0,d.a1,k),c=Math.cos(th),q=Math.sin(th),y=q>0?q*.3:q;return{ang:Math.atan2(y,c),ls:Math.max(.34,Math.hypot(c,y)),dx:lerp(-6,6,k),dy:lerp(10,-12,k),zs:q>0?1+q*.1:1}}return{ang:0,ls:1,dx:lerp(-40,44,eo(u)),dy:-1}}
-function pose(){const a=P.lg,u=uL();if(u)return{ang:-1.4,ls:1,dx:0,dy:-20,hide:1};
+function pose(){const tq=tL();if(tq)return torPose(tq);const a=P.lg,u=uL();if(u)return{ang:-1.4,ls:1,dx:0,dy:-20,hide:1};
  if(P.lgJs)return mix({ang:0,ls:1,dx:-36,dy:0},{ang:0,ls:1,dx:46,dy:0},P.lgJs.k);
  if(a){const d=a.d,t=a.t;
   if(a.ty=='n'){if(t<d.w)return mix(a.p0,d.ty=='t'?{ang:0,ls:1,dx:-42,dy:-1}:act(d,0),eo(t/d.w));if(t<d.w+d.a)return act(d,(t-d.w)/d.a);return mix(act(d,1),idle(),eio(c01(((t-d.w-d.a)/d.r-.4)/.6)))}
@@ -15060,7 +15063,7 @@ function pose(){const a=P.lg,u=uL();if(u)return{ang:-1.4,ls:1,dx:0,dy:-20,hide:1
  const id=idle();if(P.lgH>.1){const k=eo((P.lgH-.1)/.2),s=P.lgSt||0,tr=s>=3?Math.sin(T*58)*.01*(s-2):0;return mix(id,{ang:.03+tr,ls:1,dx:-20-s*2,dy:5+Math.sin(T*3)*.6},k)}
  return id}
 // 体の傾き・沈み込み
-function lean(){const a=P.lg,u=uL();if(P.js)return P.lgJs?{r:.16,sy:.94}:null;if(u){const t=u.age;return t<LGN.ult.fire?{r:-.05*c01(t/.5),sy:1}:t<LGN.ult.fin?{r:.13,sy:.93}:{r:.05,sy:.97}}
+function lean(){const tq=tL();if(tq)return torLean(tq);const a=P.lg,u=uL();if(P.js)return P.lgJs?{r:.16,sy:.94}:null;if(u){const t=u.age;return t<LGN.ult.fire?{r:-.05*c01(t/.5),sy:1}:t<LGN.ult.fin?{r:.13,sy:.93}:{r:.05,sy:.97}}
  if(a){const d=a.d,t=a.t;if(a.ty=='n'){const k=t<d.w?-.1*eo(t/d.w):t<d.w+d.a?lerp(-.1,d.ty=='t'?.24:d.ty=='v'?-.12:.14,(t-d.w)/d.a):(d.ty=='t'?.24:d.ty=='v'?-.12:.14)*(1-c01((t-d.w-d.a)/d.r));return{r:k,sy:d.ty=='t'?.93:.97}}
   if(a.ty=='rel'){const q=c01((t-.13)/LGN.rel[a.st].rec),b=a.st*.02;return t<.07?{r:-.1-b,sy:.86}:{r:lerp(.2+b,0,q),sy:lerp(.86,1,q)}}
   if(a.ty=='dash')return t<LGN.dash.wind?{r:-.12,sy:.86}:t<(a.te||.49)?{r:a.c0!=null?.3:.42,sy:.9}:{r:.1,sy:.95};
@@ -15087,7 +15090,7 @@ function sweep(a,u0,u1){const d=a.d,f=a.f,n=d.ty=='h'?9:7;let hits=0;for(let i=1
   if(d.ty!='t')TRL.push({x0:lerp(r.x,tx,.5),y0:lerp(r.y,ty,.5),x1:tx,y1:ty,t:T-(1-i/n)*.014,k:a.id,b:p.back?1:0});
   for(const e of E){if(e.dead||a.hl.includes(e))continue;const b=box(e,d.pad[0],d.pad[1]),s=seg(r.x,r.y,tx,ty,b[0],b[1],b[2],b[3]);if(s<0)continue;a.hl.push(e);hits++;const dir=Math.sign(e.x-P.x)||f;lhit(e,d.dm,dir,{kb:d.kb,st:d.st,brk:d.ty=='t'?1.4:1});const y=ecy(e);imp(cl(lerp(r.x,tx,Math.min(1,s+.1)),e.x-e.w/2,e.x+e.w/2),cl(lerp(r.y,ty,s),y-e.h/2,y+e.h/2),d.ty=='t'?(f>0?0:Math.PI):p.ang*f+(d.ty=='v'?-1.57:0),d.ty=='t'?2.4:1.3)}}
  if(TRL.length>160)TRL.splice(0,TRL.length-160);
- if(hits){sHt(d.ty=='t'?1.3:1);hst=Math.max(hst,d.hs);shake=Math.max(shake,d.sh)}}
+ if(hits){if(d.ty=='t'&&!a.pc){a.pc=1;pcAdd(TOR.gain.thrust)}sHt(d.ty=='t'?1.3:1);hst=Math.max(hst,d.hs);shake=Math.max(shake,d.sh)}}
 let AID=0;
 function startN(){const i=P.lgC||0,d=LGN.combo[i];P.lg={ty:'n',i,d,t:0,f:P.f,hl:[],p0:pose(),u:0,id:++AID};P.lgC=(i+1)%4;P.lgCT=0;P.lgBuf=0;if(P.y<GY-6)P.vy=Math.min(P.vy,0)*.3-60}
 function startRel(st){const d=LGN.rel[st];P.lg={ty:'rel',st,d,t:0,f:P.f,p0:pose()};P.lgC=0;hum(0)}
@@ -15096,7 +15099,7 @@ function startBurst(){P.bcd=LGN.bcd;P.burst=0;stopCh();P.lg={ty:'bu',t:0,f:P.f,p
 function endDash(){if(P.lgDs){P.lgDs=0;P.dsh=Math.min(P.dsh||0,.12)}}
 function stopCh(){P.lgH=0;P.lgSt=0;hum(0)}
 function reset(){P.lg=null;P.lgBuf=0;P.lgC=0;P.lgCT=0;P.lgKw=0;P.lgJs=null;stopCh();endDash();tapV=0;DT=0}
-function wave(st,f){const d=LGN.rel[st],p=pose(),x=P.x+f*52,y=P.y-29;WAV.push({x,y,f,st,len:d.len,th:d.th,spd:d.spd,dm:d.dm,d,t:0,h:0,hl:[],live:1,sd:Math.random()*99})}
+function wave(st,f){const d=LGN.rel[st],p=pose(),x=P.x+f*52,y=P.y-29;WAV.push({pc:TOR.gain.rel[st],x,y,f,st,len:d.len,th:d.th,spd:d.spd,dm:d.dm,d,t:0,h:0,hl:[],live:1,sd:Math.random()*99})}
 function actTick(dt){const a=P.lg;if(!a)return;a.t+=dt;const t=a.t,f=a.f,d=a.d;
  if(a.ty=='n'){DT=t<d.w+d.a+.05?(d.ty=='t'?1.15:.55):0;
   if(!a.go&&t>=d.w){a.go=1;P.x+=f*d.lg;if(d.ty=='t'){sThr(1);fx({ty:'thr',x:P.x+f*50,y:P.y-31,f,L:d.rc,life:.24});shake=Math.max(shake,6);if(P.y>=GY-1)fx({ty:'dst',x:P.x-f*14,life:.4,r:46})}else sSwing(a.i==1?1.15:1);if(d.ty=='v'&&P.y>GY-40){spark(P.x+f*70,GY-3,9,f>0?-.7:-2.4,.8,520);crack(P.x+f*74,2,60,A1,.7)}}
@@ -15128,10 +15131,10 @@ function actTick(dt){const a=P.lg;if(!a)return;a.t+=dt;const t=a.t,f=a.f,d=a.d;
    if(n){sHt(.7);shake=Math.max(shake,6)}return}
   // 最後の一撃：捉えていた敵をまとめて吹き飛ばす（ボスはダメージのみ）
   if(!a.fin){a.fin=1;let n=0;for(const[e]of a.bt){if(e.dead)continue;n++;const ey=ecy(e),ix=cl(P.x+f*150,e.x-e.w/2,e.x+e.w/2);if(e.boss)lhit(e,D.bossFin,f,{only:1,brk:0});else lhit(e,D.fin,f,{kb:D.kb,st:D.st});if(n<=3)imp(ix,cl(y,ey-e.h/2,ey+e.h/2),f>0?0:Math.PI,2.4)}
-   if(n){sThr(1.1);sHt(1.3);hst=Math.max(hst,.06);shake=Math.max(shake,16);fx({ty:'rng',x:P.x+f*150,y,r0:14,r1:120,life:.3,w:7,fl:2.2});fx({ty:'thr',x:P.x+f*60,y,f,L:230,life:.22})}}
+   if(n){pcAdd(TOR.gain.dash);sThr(1.1);sHt(1.3);hst=Math.max(hst,.06);shake=Math.max(shake,16);fx({ty:'rng',x:P.x+f*150,y,r0:14,r1:120,life:.3,w:7,fl:2.2});fx({ty:'thr',x:P.x+f*60,y,f,L:230,life:.22})}}
   endDash();if(t>=a.te+D.rec)P.lg=null;return}
  if(a.ty=='bu'){const Z=LGN.burst;DT=t<Z.hit?2.2:0;if(t>=Z.free)P.lg=null}}
-function waveTick(dt){for(const w of WAV){w.t+=dt;const h0=w.h;w.h=Math.min(w.len,w.h+w.spd*dt);const x0=w.x+w.f*Math.max(-30,h0-40),x1=w.x+w.f*w.h;if(h0<w.len){if(w.live)for(const e of E){if(e.dead||w.hl.includes(e))continue;const b=box(e,0,w.th);if(seg(x0,w.y,x1,w.y,b[0],b[1],b[2],b[3])<0)continue;w.hl.push(e);const ey=ecy(e);lhit(e,w.dm,w.f,{kb:w.d.kb,st:.5,brk:w.d.brk});imp(cl(x1,e.x-e.w/2,e.x+e.w/2),cl(w.y,ey-e.h/2,ey+e.h/2),w.f>0?0:Math.PI,1+w.st*.8);sHt(.9+w.st*.15);hst=Math.max(hst,w.d.hs);shake=Math.max(shake,w.d.sh*.8)}
+function waveTick(dt){for(const w of WAV){w.t+=dt;const h0=w.h;w.h=Math.min(w.len,w.h+w.spd*dt);const x0=w.x+w.f*Math.max(-30,h0-40),x1=w.x+w.f*w.h;if(h0<w.len){if(w.live)for(const e of E){if(e.dead||w.hl.includes(e))continue;const b=box(e,0,w.th);if(seg(x0,w.y,x1,w.y,b[0],b[1],b[2],b[3])<0)continue;w.hl.push(e);if(w.pc){pcAdd(w.pc);w.pc=0}const ey=ecy(e);lhit(e,w.dm,w.f,{kb:w.d.kb,st:.5,brk:w.d.brk});imp(cl(x1,e.x-e.w/2,e.x+e.w/2),cl(w.y,ey-e.h/2,ey+e.h/2),w.f>0?0:Math.PI,1+w.st*.8);sHt(.9+w.st*.15);hst=Math.max(hst,w.d.hs);shake=Math.max(shake,w.d.sh*.8)}
    if(w.st>=3&&w.y>GY-90&&Math.random()<.9){spark(x1,GY-3,2,-1.57,1.4,380);if(w.st==4)deb(x1,GY-2,1,.7)}}
   if(w.h>=w.len&&w.te==null)w.te=w.t;if(w.te!=null&&w.t-w.te>.34)w.end=1}
  WAV=WAV.filter(w=>!w.end)}
@@ -15143,7 +15146,7 @@ function burstTick(dt){const b=BL;if(!b)return;const Z=LGN.burst;b.t+=dt;const t
   crack(b.x,7,430,A1,2);crack(b.x,4,220,A2,1.4);deb(b.x,GY-4,18,1.4);spark(b.x,GY-6,34,-1.57,2.4,820);
   for(const[r,w0,dl,c]of[[620,16,0,A1],[460,7,.05,'255,255,255'],[300,10,.1,A2]])fx({ty:'rng',x:b.x,y:GY-4,r0:24,r1:r,t0:T+dl,life:.62,w:w0,c,fl:.34});fx({ty:'ray',x:b.x,y:GY-10,life:.55,n:18,R:560,sd:Math.random()*99});fx({ty:'dst',x:b.x,life:1,r:230});fx({ty:'gnd',x:b.x,life:1,L:560})}
  if(b.hit&&b.live){const q=(t-Z.hit)/Z.waveT,R=Z.waveR*eo(q);for(const e of E){if(e.dead)continue;const dx=Math.max(0,Math.abs(e.x-b.x)-e.w/2),dir=Math.sign(e.x-b.x)||b.f;
-   if(dx<Z.coreR&&!b.core.includes(e)&&q<.3){b.core.push(e);lhit(e,Z.core,dir,{kb:380,st:.6,brk:Z.brk});imp(e.x,ecy(e),-1.57,3)}
+   if(dx<Z.coreR&&!b.core.includes(e)&&q<.3){if(!b.core.length)pcAdd(TOR.gain.burst);b.core.push(e);lhit(e,Z.core,dir,{kb:380,st:.6,brk:Z.brk});imp(e.x,ecy(e),-1.57,3)}
    if(q>.12&&q<=1.05&&dx<R&&ecy(e)+e.h/2>GY-250&&!b.wave.includes(e)){b.wave.push(e);lhit(e,Z.wave,dir,{kb:520,st:.5,brk:Z.brk});imp(e.x,ecy(e),dir>0?0:Math.PI,1.8)}}if(q>1.05)b.live=0}
  if(!b.br&&t>=Z.stand){b.br=1;sClk(6,1300);for(let i=0;i<26;i++){const y=GY-Math.random()*270;fx({ty:'shd',x:b.x+(Math.random()-.5)*34,y,vx:(Math.random()-.5)*260,vy:-40-Math.random()*200,r:Math.random()*6,vr:(Math.random()-.5)*12,s:5+Math.random()*11,life:.45+Math.random()*.5})}}
  if(t>=Z.end)BL=null}
@@ -15193,13 +15196,13 @@ function inBeam(e,G,f){const U=LGN.ult,b=box(e,U.half*.8,U.half);if(seg(G.ox+f*1
 // ---------------------------------------------------------------
 function jsP(){const ev=[],A=(t,fn)=>ev.push({t,fn,done:0});let s=1;
  A(0,()=>{const t=jsTg();s=jsSg(t);P.f=s;P.lgJs={k:0,s};DT=2;if(t)jsMove(t.x-s*(t.w/2+120),0,.12);sClk(4,1100)});
- A(.17,()=>{const t=jsTg();P.lgJs={k:1,s};sThr(1.5);sRel(2);if(t){jsDmg(t,9999,LGN.js.pct,LGN.js.min);imp(t.x,ecy(t),s>0?0:Math.PI,3)}WAV.push({x:P.x+s*50,y:t?cl(ecy(t),P.y-90,P.y-20):P.y-30,f:s,st:2,len:620,th:36,spd:4200,dm:6,d:LGN.rel[2],t:0,h:0,hl:t?[t]:[],live:1,sd:7});hst=Math.max(hst,.1);shake=Math.max(shake,20);RFL={t:.16,m:.16,c:A1,a:.3}});
+ A(.17,()=>{const t=jsTg();P.lgJs={k:1,s};sThr(1.5);sRel(2);if(t){pcAdd(TOR.gain.js);jsDmg(t,9999,LGN.js.pct,LGN.js.min);imp(t.x,ecy(t),s>0?0:Math.PI,3)}WAV.push({x:P.x+s*50,y:t?cl(ecy(t),P.y-90,P.y-20):P.y-30,f:s,st:2,len:620,th:36,spd:4200,dm:6,d:LGN.rel[2],t:0,h:0,hl:t?[t]:[],live:1,sd:7});hst=Math.max(hst,.1);shake=Math.max(shake,20);RFL={t:.16,m:.16,c:A1,a:.3}});
  A(.52,()=>{P.lgJs=null;DT=0});return ev}
 
 // ---------------------------------------------------------------
 // [8] DRAW
 // ---------------------------------------------------------------
-function look(){const u=uL();let gl=.16+.1*Math.sin(T*3)+Math.min(1,DEP*.4);if(P.lg&&P.lg.ty!='n')gl=Math.max(gl,.8);if(P.lgSt==4)gl=1.05+.2*Math.sin(T*24);return{dep:DEP,gl}}
+function look(){const u=uL();let gl=.16+.1*Math.sin(T*3)+Math.min(1,DEP*.4);if(tL())gl=1.1;if(P.lg&&P.lg.ty!='n')gl=Math.max(gl,.8);if(P.lgSt==4)gl=1.05+.2*Math.sin(T*24);return{dep:DEP,gl}}
 function drawL(back,ox,oy){const p=pose();if(p.hide&&!(uL()&&uL().s4))return;const q=p.hide?mix({ang:-1,ls:1,dx:0,dy:-6},idle(),eio((uL().age-LGN.ult.fin-.3)/.6)):p;if(!!q.back!==!!back)return;const f=P.f,lk=look(),al=p.hide?c01((uL().age-LGN.ult.fin-.3)/.25):1;g.save();g.globalAlpha=al;g.translate(ox+f*q.dx,oy+q.dy);g.scale(f,1);g.rotate(q.ang-(back?0:LEAN)); // 体の傾きに引きずられず、槍は判定と同じ向きを保つ
  g.scale(q.ls,q.zs||1);lance(lk);
  if(P.lg&&P.lg.ty=='dash'&&P.lg.go&&P.lgDs)drill();
@@ -15291,7 +15294,7 @@ JSC.dur.push(.58);JSC.nm.push('穿影');JSC.rgb.push(A1);
 WIC.push('<svg viewBox="0 0 120 50"><path d="M4 40L62 24" fill="none" stroke="#5a6472" style="stroke-width:4"/><path d="M58 20L74 12L116 9L78 26L62 30Z" fill="#c6ced8" stroke="#fff" style="stroke-width:1"/><circle cx="62" cy="24" r="4" fill="#ffb02c"/></svg>');
 if(window.AK_WI)AK_WI.push({c:'#ffb02c',c2:'#171003',jp:'機械槍 — ロンギネイト',ty:'HEAVY LANCE / 一点突破・超高出力',ml:['NORMAL','HOLD','SPECIAL','BURST','ULT'],
  ds:'幾重もの銀の装甲を畳み込んだ、使い手の背丈を超える機械槍。溜めるほどに穂先が展開し、解き放たれた刺突は戦場を一直線に貫く。',
- st:[10,4,10],mv:['4段の槍術（横薙ぎ→薙ぎ払い→振り上げ→突き）','4段階チャージで槍が展開。離すと一直線の貫通衝撃波','穿孔突進：連続ヒットで突き飛ばす','黄金の巨槍を大地へ叩き込む','聖槍ロンギヌス：真紅の二又槍と極太の照射']});
+ st:[10,4,10],tm:'技を当てて貫徹ゲージを100%にする（溜めた突きほど大きく溜まる）。',mv:['4段の槍術（横薙ぎ→薙ぎ払い→振り上げ→突き）','4段階チャージで槍が展開。離すと一直線の貫通衝撃波','穿孔突進：連続ヒットで突き飛ばす','黄金の巨槍を大地へ叩き込む','聖槍ロンギヌス：真紅の二又槍と極太の照射']});
 try{if(window.AK_WULT)AK_WULT[LGN.idx]=[['聖槍ロンギヌス','ULTIMATE']]}catch(e){}
 if(window.B80)B80.F['LONGINATE']=[1.1,1];
 if(window.B78){B78.W['LONGINATE']=[1,1];B78.ULTK.push('lgn')}
@@ -15326,7 +15329,7 @@ function upd(dt){const l=isL(),u=uL();
  waveTick(dt);burstTick(dt);
  if(!l){if(P.lg||P.lgSt||P.lgH)reset();return}
  if(P.hp<=0){reset();return}
- if(P.js){P.lg=null;endDash();stopCh()}else{if(P.lgJs)P.lgJs=null;if(!u){DT=0;const a=P.lg;if(a){P.x-=P.vx*dt*(a.ty=='dash'?1:a.ty=='bu'?.8:1-LGN.mvAct);P.f=a.f;actTick(dt)}else if(P.lgH>.12){P.x-=P.vx*dt*(1-LGN.mvChg);DT=P.lgSt||0;hum((P.lgSt||.4)/4);if(P.lgSt==4)shake=Math.max(shake,1.4)}}}
+ if(P.js){P.lg=null;endDash();stopCh()}else{if(P.lgJs)P.lgJs=null;if(!u){DT=tL()?DT:pcRdy()?.8:0;const a=P.lg;if(a){P.x-=P.vx*dt*(a.ty=='dash'?1:a.ty=='bu'?.8:1-LGN.mvAct);P.f=a.f;actTick(dt)}else if(P.lgH>.12){P.x-=P.vx*dt*(1-LGN.mvChg);DT=P.lgSt||0;hum((P.lgSt||.4)/4);if(P.lgSt==4)shake=Math.max(shake,1.4)}}}
  if(!(P.lgH>.12)&&HUM)hum(0);
  const n=2;for(let i=0;i<n;i++){const h=dt/n;DV+=((DT-DEP)*430-DV*27)*h;DEP+=DV*h}DEP=Math.max(0,DEP)}
 // ULT中だけカメラを少し引き、照射する側を広く見せる（終わると自動で戻る）
@@ -15341,6 +15344,133 @@ function ui(){const b=document.getElementById('lgb');if(!b)return;const o=isL()&
 const _sc=scr;scr=function(){hum(0);return _sc.apply(this,arguments)};
 // 検証用（動作確認スクリプトから状態を読むため。ゲーム進行には使わない）
 window.LGN_DBG={s:()=>({st:P&&P.lgSt||0,h:P&&P.lgH||0,act:P&&P.lg?P.lg.ty+(P.lg.i==null?'':P.lg.i):'',dep:DEP,wav:WAV.length,bl:!!BL,fx:FX.length,hum:!!HUM,ds:P&&P.lgDs}),lance,holy};
+// ---------------------------------------------------------------
+// [11] TORMENT「聖痕穿天」STIGMATA（v121）
+//   貫徹ゲージ（P.lgPc 0〜100）：溜めた突き・穿孔突進・BURST などを当てると溜まる。100%で ULT ボタンから発動。
+//   I 開封（間合いを取り、槍が全展開）→ II 聖痕環（五つの環が一直線に並ぶ）→ 静止 → III 一突き（環を砕きながら敵を貫いて抜ける）
+//   → IV 残心（貫いた跡に五つの聖痕が灯る）→ V 納槍（装甲が閉じた瞬間、軸線ごと炸裂する）
+// ---------------------------------------------------------------
+const TOR=LGN.torment={name:'聖痕穿天',
+ gain:{rel:[0,1.5,3.5,6,10],thrust:1,dash:2,burst:4,js:3,brk:10},   // 1回の攻撃につき1度だけ（敵の数では増えない）
+ t:4.7,ring:.5,riv:.17,hush:1.5,fire:2.05,run:.13,wound:2.6,wiv:.13,close:3.55,det:3.63,
+ back:390,over:190,pct:.09,min:30,mob:60,wPct:.012,wMin:4,wMob:4,dPct:.12,dMin:40,brk:1,z:.78,
+ fill(){if(P&&isL()&&!tL())pcAdd(100)}};
+const tL=()=>P&&P.um&&P.um.k=='lgt'?P.um:null,pcRdy=()=>(P.lgPc||0)>=100;
+let PCT=-9;
+function pcAdd(v){if(!P||!isL()||state!='play'||P.um||!(v>0))return;const b=P.lgPc||0;P.lgPc=Math.min(100,b+v);
+ if(b<100&&P.lgPc>=100){PCT=T;sTo(0);shake=Math.max(shake,8);fx({ty:'rng',x:P.x,y:P.y-30,r0:150,r1:14,life:.32,w:5,c:A2});fx({ty:'rng',x:P.x,y:P.y-30,r0:14,r1:170,t0:T+.3,life:.45,w:8,c:R1});spark(P.x+P.f*50,P.y-34,20,null,6.3,420,A2)}}
+function sTo(k,n){if(!AC)return;const t=t0_();
+ if(k==0){sClk(5,700);[392,587,784].forEach((f,i)=>os(t+.28+i*.05,'triangle',f,f*1.003,1.1,.07,seG,.01));os(t+.28,'sine',70,30,.7,.7,seG)}                                   // ゲージ満タン
+ else if(k==1){sClk(9,420);os(t,'sine',64,30,1,1,seG);nz(t,.5,'lowpass',1600,120,.6,seG);os(t+.1,'sawtooth',38,56,1.5,.16,seG,.3)}                                            // 開封
+ else if(k==2){os(t,'sine',92+n*16,40,.32,.75,seG);nz(t,.07,'highpass',3600,1700,.36,seG);[1,1.5,2.76].forEach((m,i)=>os(t,'sine',(330+n*82)*m,(330+n*82)*m*.995,.7-i*.15,.07/(i+1),seG))} // 環が噛み合う
+ else if(k==3){nz(t,.5,'bandpass',300,7600,.3,seG,3);os(t,'sawtooth',70,1100,.5,.08,seG,.4)}                                                                                   // 吸い込んで無音へ
+ else if(k==4){nz(t,.09,'highpass',7600,1500,.95,seG);os(t,'square',2300,120,.09,.22,seG);os(t,'sine',150,18,1.5,1.6,seG);nz(t,1,'lowpass',3600,50,.9,seG);for(let i=0;i<5;i++){os(t+i*.022,'triangle',900+i*330,700+i*300,.5,.07,seG);nz(t+i*.022,.05,'highpass',5200,3000,.3,seG)}} // 一突き
+ else if(k==5){const f=[587,698,880,1047,1397][n];[1,2.01,3.02].forEach((m,i)=>os(t,'sine',f*m,f*m*.998,.9-i*.2,.1/(i+1),seG));nz(t,.04,'bandpass',4200,2400,.3,seG,4)}          // 聖痕が灯る
+ else if(k==6){nz(t,.03,'highpass',5200,3000,.8,seG);os(t,'square',210,70,.07,.34,seG);os(t,'sine',1900,1880,.5,.09,seG);os(t+.03,'sine',120,60,.1,.5,seG)}                   // 装甲が閉じる
+ else{nz(t,.14,'highpass',5600,1300,.8,seG);os(t,'sine',88,14,2.3,1.7,seG);os(t,'sine',44,16,2.5,1.1,seG);nz(t,1.9,'lowpass',2600,34,1,seG);[147,220,294,440,587].forEach((f,i)=>os(t+.02,'triangle',f,f*.985,2-i*.25,.09,seG))}} // 炸裂
+// 軸線：a=始点 b=貫く点 c=抜けた先。an は右向きに直した角度
+function torAim(u){const e=u.tg&&!u.tg.dead?u.tg:null,x0=u.sx,y0=GY-31,hw=e?Math.min(e.w/2,300):0;let tx=e?e.x:x0+u.f*420,ty=e?cl(ecy(e),150,GY-34):y0;
+ const d=Math.max(130,(tx-x0)*u.f);tx=x0+u.f*d;const an=cl(Math.atan2(ty-y0,d),-.46,.05);u.an=an;u.d=d;u.L=d+hw+TOR.over;u.y0=y0;u.hw=hw}
+const torPt=(u,s)=>[u.sx+u.f*Math.cos(u.an)*s,u.y0+Math.sin(u.an)*s];
+const ringS=(u,i)=>96+(Math.max(210,u.d-u.hw*.6)-96)*(i+.35)/5;
+function torTg(){let b=null,n=null,nd=1e9;for(const e of E){if(e.dead||!on(e))continue;if(e.boss&&!b)b=e;const d=Math.abs(e.x-P.x);if(d<nd){nd=d;n=e}}return b||n}
+function torStart(){const tg=torTg(),f=tg?(Math.sign(tg.x-P.x)||P.f):P.f;reset();P.f=f;P.lgPc=0;P.rl=0;P.burst=0;P.hold=0;chg(0);P.ufin=1;
+ const u=P.um={k:'lgt',t:TOR.t,age:0,f,tg,x0:P.x,sx:P.x,y1:P.y,r:0,w:0,hl:[],wd:[],sd:Math.random()*99};
+ u.sx=tg?tg.x-f*(Math.min(tg.w/2,300)+TOR.back):P.x;if((P.x-u.sx)*f<0)u.sx=P.x; // 近ければ後ろへ跳んで間合いを取る。遠ければその場から
+ torAim(u);P.dsh=Math.max(P.dsh||0,TOR.t+.3);P.inv=0;hst=Math.max(hst,.12);shake=Math.max(shake,16);sTo(1);
+ RFL={t:.2,m:.2,c:A2,a:.35};fx({ty:'rng',x:P.x,y:P.y-30,r0:16,r1:220,life:.45,w:9,c:A2});if(P.y>=GY-1)crack(P.x,4,120,A1,1.4);
+ try{if(SAVE.akasha&&SAVE.akasha.cb&&typeof SAVE.akasha.cb.torm=='number')SAVE.akasha.cb.torm++}catch(e){}}
+// 軸線に触れている敵（len=長さ、px/py=判定の太さ）
+function torIn(u,s0,s1,px,py){const a=torPt(u,s0),b=torPt(u,s1);return E.filter(e=>{if(!on(e))return false;const q=box(e,px,py);return e===u.tg||seg(a[0],a[1],b[0],b[1],q[0],q[1],q[2],q[3])>=0})}
+function torHit(e,u,pct,min,mob,brk){const o={raw:1,brk};if(e.boss){o.only=1;lhit(e,Math.max(min,bHP(e)*pct),u.f,o)}else{o.st=1.6;lhit(e,mob,u.f,o)}}
+function torTick(u,dt){const a=u.age,f=u.f,Z=TOR;P.f=f;P.vy=0;P.vx=0;DT=a<Z.close?4.1:0;
+ if(!u.tg||u.tg.dead){if(a<Z.hush)u.tg=torTg()}
+ // I：後ろへ跳んで構える
+ if(a<Z.fire){const k=eo(a/.42);u.px=lerp(u.x0,u.sx,k);u.py=lerp(u.y1,GY,c01(a/.3))-Math.sin(c01(a/.42)*Math.PI)*(Math.abs(u.sx-u.x0)>40?46:0);if(a<Z.hush+.2)torAim(u);
+  if(!u.ld&&a>=.42){u.ld=1;shake=Math.max(shake,8);fx({ty:'dst',x:u.sx,life:.5,r:60});crack(u.sx,3,80,A1,1)}
+  // II：五つの環
+  while(u.r<5&&a>=Z.ring+u.r*Z.riv){const p=torPt(u,ringS(u,u.r));sTo(2,u.r);shake=Math.max(shake,6+u.r*2);spark(p[0],p[1],8,null,6.3,320,A2);u.r++}
+  if(!u.s1&&a>=Z.hush){u.s1=1;sTo(3)}
+  if(a>.3&&a<Z.fire-.12&&Math.random()<.95){const p=torPt(u,120),an=Math.random()*6.283,r=120+Math.random()*190;fx({ty:'mote',x:p[0]+Math.cos(an)*r,y:p[1]+Math.sin(an)*r*.7,tx:p[0],ty2:p[1],life:.26,b:a>Z.hush,c:Math.random()<.25?R1:A2})}}
+ // III：一突き
+ else if(a<Z.fire+Z.run){if(!u.s2){u.s2=1;u.tf=T;ULT_T=T;sTo(4);shake=Math.max(shake,30)}
+  const s=u.L*c01((a-Z.fire)/Z.run),p=torPt(u,s);u.s=s;u.px=p[0];u.py=Math.min(GY,p[1]+31);torRings(u,s);if(GH.length<30)GH.push({x:u.px,y:u.py,f,l:.2,m:.2})}
+ else{if(!u.s3){u.s3=1;u.s=u.L;const p=torPt(u,u.L);u.px=p[0];u.py=u.yE=Math.min(GY,p[1]+31);torRings(u,1e9);u.hl=torIn(u,0,u.L+520,0,46);
+   for(const e of u.hl){torHit(e,u,Z.pct,Z.min,Z.mob,1.4);imp(e.x,ecy(e),f>0?0:Math.PI,3.4,A2)}
+   hst=Math.max(hst,u.hl.length?.24:.08);shake=Math.max(shake,44);if(u.hl.length)sHt(1.6);const q=torPt(u,u.d);fx({ty:'rng',x:q[0],y:q[1],r0:16,r1:300,life:.5,w:14,c:A2,fl:2.3});spark(q[0],q[1],30,f>0?0:Math.PI,.8,1100,A2);
+   u.bp=u.tg&&!u.tg.dead?u.tg:u.hl.find(e=>e.boss)||u.hl[0]||null}
+  // IV：残心。着地して背を向けたまま、聖痕が灯るのを待つ
+  u.py=u.yE+(GY-u.yE)*ei((a-Z.fire-Z.run)/.34,2);if(!u.gd&&u.py>=GY-.5){u.gd=1;fx({ty:'dst',x:u.px,life:.55,r:70});if(u.yE<GY-20)crack(u.px,3,90,A1,1.1)}
+  if(a<Z.wound)u.px+=f*dt*150*(1-c01((a-Z.fire-Z.run)/.4));
+  while(u.w<5&&a>=Z.wound+u.w*Z.wiv){const i=u.w++;sTo(5,i);u.wd.push({i,t:T});for(const e of u.hl){if(e.dead)continue;torHit(e,u,Z.wPct,Z.wMin,Z.wMob,.3);if(e===u.bp){const w=wndAt(u,i);imp(w[0],w[1],u.an*f+(f>0?0:Math.PI),1.3,R1)}}shake=Math.max(shake,5+i)}
+  // V：納槍→炸裂
+  if(!u.s4&&a>=Z.close){u.s4=1;sTo(6);hst=Math.max(hst,.05);spark(u.px+f*60,u.py-26,8,null,6.3,260,A2)}
+  if(!u.s5&&a>=Z.det){u.s5=1;u.td=T;sTo(7);hst=Math.max(hst,.16);shake=Math.max(shake,56);SHY=Math.max(SHY,16);RFL={t:.3,m:.3,c:A2,a:.55};
+   const all=torIn(u,-500,u.L+900,40,120);for(const e of u.hl)if(!all.includes(e))all.push(e);for(const e of all){if(e.dead)continue;torHit(e,u,Z.dPct,Z.dMin,9999,1.6);imp(e.x,ecy(e),f>0?0:Math.PI,3.6,R1)}
+   const q=wc(u);for(const[r,w,dl,c]of[[640,18,0,A1],[460,8,.05,'255,255,255'],[320,10,.1,R1]])fx({ty:'rng',x:q[0],y:q[1],r0:24,r1:r,t0:T+dl,life:.65,w,c,fl:.5});fx({ty:'ray',x:q[0],y:q[1]+20,life:.55,n:18,R:620,sd:u.sd});crack(q[0],7,420,A1,2.2);deb(q[0],GY-4,16,1.4);
+   for(let i=0;i<30;i++){const s=Math.random()*(u.L+400)-100,p=torPt(u,s);fx({ty:'shd',x:p[0],y:p[1],vx:(Math.random()-.5)*420,vy:-60-Math.random()*320,r:Math.random()*6,vr:(Math.random()-.5)*12,s:4+Math.random()*10,life:.5+Math.random()*.6})}}}
+ P.x=u.px;P.y=u.py}
+// 貫いた点。敵が動いても聖痕がついていくよう、相手の位置から求める
+function wc(u){const e=u.bp;if(e&&!e.dead){u.bx=e.x;u.by=cl(ecy(e),90,GY-34)}if(u.bx==null){const p=torPt(u,u.d);u.bx=p[0];u.by=p[1]}return[u.bx,u.by]}
+const WPT=[[0,0],[-.34,-.52],[.36,-.44],[-.3,.46],[.32,.5]];
+function wndAt(u,i){const c=wc(u),e=u.bp,w=e?Math.min(e.w*.5,150):60,h=e?Math.min(e.h*.5,120):50;return[c[0]+WPT[i][0]*w*1.25*u.f,Math.min(GY-10,c[1]+WPT[i][1]*h*1.25)]}
+function torRings(u,s){for(let i=0;i<5;i++){if(u['b'+i]||ringS(u,i)>s)continue;u['b'+i]=1;const p=torPt(u,ringS(u,i));fx({ty:'rng',x:p[0],y:p[1],r0:50,r1:150+i*18,life:.42,w:8,c:i%2?A2:R1,fl:2.6});
+ for(let k=0;k<(lowQ()?5:11);k++){const an=Math.random()*6.283;fx({ty:'shd',x:p[0],y:p[1]+Math.sin(an)*60,vx:u.f*(200+Math.random()*500),vy:Math.sin(an)*340-60,r:Math.random()*6,vr:(Math.random()-.5)*16,s:4+Math.random()*9,life:.4+Math.random()*.5})}}}
+function torPose(u){const a=u.age,Z=TOR,tr=a>Z.hush&&a<Z.fire?Math.sin(T*70)*.008:0;
+ if(a<.42)return mix({ang:-1.5,ls:1,dx:-4,dy:-14},{ang:u.an,ls:1,dx:-20,dy:3},eio(a/.42));
+ if(a<Z.fire)return{ang:u.an+tr,ls:1,dx:-20-26*eo((a-Z.hush)/.4),dy:3};
+ if(a<Z.fire+Z.run+.1)return{ang:u.an,ls:1,dx:46,dy:-1};
+ if(a<Z.close)return mix({ang:u.an,ls:1,dx:46,dy:-1},{ang:.5,ls:1,dx:6,dy:4},eio((a-Z.fire-Z.run-.1)/.4));
+ return mix({ang:.5,ls:1,dx:6,dy:4},idle(),eio((a-Z.det-.35)/.5))}
+function torLean(u){const a=u.age,Z=TOR;return a<Z.hush?{r:-.08*c01(a/.4),sy:.94}:a<Z.fire?{r:-.17,sy:.84}:a<Z.fire+Z.run+.1?{r:.4,sy:.9}:a<Z.close?{r:.12,sy:.93}:{r:.12*(1-c01((a-Z.det-.3)/.4)),sy:.96}}
+// 聖痕環：一枚ずつ小さくなり、奥へ向かって一点に絞られていく。half=0 奥半分／1 手前半分
+function torRing(u,i,half){const Z=TOR,a=u.age-(Z.ring+i*Z.riv);if(a<0||u['b'+i])return;const k=eo(a/.2),lk=c01((u.age-Z.hush)/.4),p=torPt(u,ringS(u,i)),R=(98-i*13)*(1.9-.9*k)*(1-.14*eio(lk)),rx=R*.2,a0=half?-1.571:1.571,a1=a0+3.1416,sp=T*(i%2?-1.4:1.4)*(1-lk)+i;
+ g.save();g.translate(p[0]-cam,p[1]);g.scale(u.f,1);g.rotate(u.an);g.globalAlpha=c01(k*1.4);g.lineCap='butt';const el=(x,y)=>{g.beginPath();g.ellipse(0,0,x,y,0,a0,a1)};
+ g.strokeStyle='#0b0d12';g.lineWidth=12;el(rx,R);g.stroke();g.strokeStyle='#8d97a5';g.lineWidth=8.5;g.setLineDash([26,5]);g.lineDashOffset=-sp*40;el(rx,R);g.stroke();g.strokeStyle='#2a303a';g.lineWidth=4;g.setLineDash([12,19]);el(rx,R);g.stroke();g.setLineDash([]);
+ g.strokeStyle='#eef3f8';g.lineWidth=1.2;el(rx*1.2,R*1.055);g.stroke();
+ g.globalCompositeOperation='lighter';const c=lk>.5?R1:A1;g.strokeStyle='rgba('+c+','+(.5+.5*lk)+')';g.lineWidth=2.6+lk*2;el(rx*.78,R*.93);g.stroke();
+ // 内向きの爪：静止と同時に中心へ寄る
+ for(let n=0;n<6;n++){let q=sp+n*1.0472;q=((q+1.571)%6.2832+6.2832)%6.2832-1.571;if((q<1.571)!=!!half)continue;const cx=Math.cos(q),cy=Math.sin(q),r1=.62-.3*lk;g.globalCompositeOperation='source-over';g.fillStyle='#c6ced8';g.beginPath();g.moveTo(cx*rx-3,cy*R);g.lineTo(cx*rx*r1,cy*R*r1);g.lineTo(cx*rx+4,cy*R*.98);g.closePath();g.fill();g.strokeStyle='#15181e';g.lineWidth=.8;g.stroke()}
+ g.restore()}
+// 奥の描画：暗転・環の奥半分
+function torBack(u){const a=u.age,Z=TOR,k=c01(a/.3)*(1-c01((a-Z.det-.15)/.5)),h=c01((a-Z.hush)/.3)*(a<Z.fire?1:0);g.save();g.fillStyle='rgba(4,3,8,'+(.66+.24*h)*k+')';g.fillRect(-1200,-900,W+2400,H+1800);g.restore();for(let i=4;i>=0;i--)torRing(u,i,0)}
+function torFront(u){const a=u.age,Z=TOR,f=u.f;for(let i=4;i>=0;i--)torRing(u,i,1);
+ // 照準：静止の間だけ、軸線が一本の糸になる
+ if(a>=Z.hush&&a<Z.fire){const k=c01((a-Z.hush)/.3),A=torPt(u,130),B=torPt(u,u.L+700);g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba('+A2+','+.85*k+')';g.lineWidth=1.3;g.beginPath();g.moveTo(A[0]-cam,A[1]);g.lineTo(lerp(A[0],B[0],k)-cam,lerp(A[1],B[1],k));g.stroke();
+  const p=torPt(u,u.d),r=26-14*k;g.translate(p[0]-cam,p[1]);g.rotate(.785+k*1.571);g.strokeStyle='rgba('+R1+','+k+')';g.lineWidth=2;g.strokeRect(-r,-r,r*2,r*2);g.restore()}
+ if(!u.tf)return;
+ // 貫いた跡：太い光が一瞬で糸まで細り、炸裂まで残る
+ const A=torPt(u,-60),an=u.an,tt=T-u.tf,w=u.td?0:4+34*(1-eo(tt/.42)),LL=Math.min(u.s||0,u.L)+60+(u.s3?760*eo((a-Z.fire-Z.run)/.12):0);
+ g.save();g.translate(A[0]-cam,A[1]);g.scale(f,1);g.rotate(an);
+ if(w>0){const sp=(h,c)=>{g.fillStyle=c;poly([[0,0],[LL*.3,-h],[LL*.82,-h],[LL,0],[LL*.82,h],[LL*.3,h]]);g.fill()};sp(w*1.6,'rgba(6,2,6,.85)');g.globalCompositeOperation='lighter';sp(w,'rgba('+A1+',.8)');sp(w*.7,'rgba('+A2+',.9)');sp(w*.34,'rgba(255,255,255,1)')}
+ if(u.td){const q=T-u.td,k=q<.09?eo(q/.09):1-c01((q-.16)/.42);if(k>0){const L0=-700,L1=u.L+1200,h=128*k*(1+.06*Math.sin(T*60)),bd=(m,wv)=>{g.beginPath();g.moveTo(L0,0);const N=lowQ()?10:20;for(let i=0;i<=N;i++){const x=lerp(L0,L1,i/N),e=Math.pow(Math.sin(Math.PI*(i+.4)/(N+.8)),.45);g.lineTo(x,-h*m*e-Math.sin(x*.03-T*50)*wv)}for(let i=N;i>=0;i--){const x=lerp(L0,L1,i/N),e=Math.pow(Math.sin(Math.PI*(i+.4)/(N+.8)),.45);g.lineTo(x,h*m*e+Math.sin(x*.027-T*46)*wv)}g.closePath()};
+   g.globalCompositeOperation='source-over';g.fillStyle='rgba(20,2,6,'+.7*k+')';bd(1.25,8);g.fill();const G=g.createLinearGradient(0,-h,0,h);for(const[s,c]of[[0,'rgba(255,36,56,.95)'],[.05,'rgba(255,36,56,.9)'],[.09,'rgba(120,62,6,.85)'],[.26,'rgba(255,168,40,.95)'],[.4,'rgba(255,238,180,1)'],[.5,'#ffffff'],[.6,'rgba(255,238,180,1)'],[.74,'rgba(255,168,40,.95)'],[.91,'rgba(120,62,6,.85)'],[.95,'rgba(255,36,56,.9)'],[1,'rgba(255,36,56,.95)']])G.addColorStop(s,c);g.fillStyle=G;bd(1,5);g.fill();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,255,255,'+.9*k+')';bd(.26,2);g.fill();
+   g.strokeStyle='rgba('+A2+','+.8*k+')';g.lineWidth=3;for(let i=0;i<5;i++){const x=ringS(u,i)+60+q*900,r=h*(1.5-.1*i);g.beginPath();g.ellipse(x,0,r*.2,r,0,0,6.3);g.stroke()}}}
+ g.restore();
+ // 五つの聖痕：槍の穂先の形をした傷
+ if(!u.td||T-u.td<.12)for(const w1 of u.wd){const p=wndAt(u,w1.i),q=T-w1.t,k=eo(q/.12),pl=.8+.2*Math.sin(T*22+w1.i),S=w1.i?1:1.45,ch=u.s4?1.5:1;g.save();g.translate(p[0]-cam,p[1]);g.scale(f*S*ch,S*ch);g.rotate(an);
+  g.fillStyle='rgba(10,0,4,.9)';poly([[-34*k,0],[0,-10*k],[52*k,0],[0,10*k]]);g.fill();g.globalCompositeOperation='lighter';const G=g.createRadialGradient(0,0,1,0,0,34);G.addColorStop(0,'rgba('+R1+','+.75*pl+')');G.addColorStop(1,'rgba('+R1+',0)');g.fillStyle=G;g.beginPath();g.arc(0,0,34,0,6.3);g.fill();
+  g.fillStyle='rgba('+R1+','+pl+')';poly([[-30*k,0],[0,-7*k],[46*k,0],[0,7*k]]);g.fill();g.fillStyle='rgba(255,236,206,'+pl+')';poly([[-16*k,0],[0,-3*k],[34*k,0],[0,3*k]]);g.fill();const l=(1-c01(q/.28))*70+13;g.strokeStyle='rgba('+A2+',.95)';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-l);g.lineTo(0,l);g.stroke();g.restore()}}
+function torOv(u){const a=u.age,Z=TOR,bh=Math.min(28,a*90)*(1-c01((a-Z.t+.35)/.3));
+ if(u.tf&&T-u.tf<.075){g.save();g.globalCompositeOperation='difference';g.fillStyle='#fff';g.fillRect(0,0,W,H);g.restore()} // インパクトフレーム（貫く瞬間の1回だけ）
+ g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh);
+ if(a<1.5){g.save();g.globalAlpha=Math.min(1,a*5,(1.5-a)*4);g.textAlign='left';const x=u.f>0?W*.62:30,y=H*.25;g.font='bold 36px "Shippori Mincho B1",serif';g.lineWidth=5;g.strokeStyle='#0a0408';g.strokeText('聖痕穿天',x,y);g.fillStyle='#fff3d6';g.fillText('聖痕穿天',x,y);g.fillStyle='#ff2438';g.fillRect(x,y+10,150*eo(a*2),2);g.font='bold 10px "Chakra Petch","Courier New",monospace';g.fillStyle='#ffcf7a';g.fillText('TORMENT // STIGMATA',x,y+26);g.restore()}}
+// 満タンの知らせと、残量の表示
+function pcHud(){if(!isL()||state!='play'||P.um)return;const v=(P.lgPc||0)/100,r=v>=1;g.save();g.fillStyle='rgba(0,0,0,.7)';g.fillRect(16,153,149,4);g.fillStyle=r?(Math.floor(T*6)%2?'#fff3d6':'#ff3a4c'):'#ff4a58';g.fillRect(16,153,149*v,4);g.textAlign='left';g.font='bold 9px "Chakra Petch",sans-serif';g.fillStyle=r?'#ffe3b0':'#d79a9c';g.fillText(r?'TORMENT READY':'貫徹 '+Math.floor(v*100)+'%',16,167);
+ const t=T-PCT;if(t>.28&&t<1.5){const k=Math.min(1,(t-.28)*10,(1.5-t)*4);g.globalAlpha=k;g.textAlign='center';g.font='italic 900 22px "Chakra Petch",sans-serif';g.lineWidth=4;g.strokeStyle='#000';g.strokeText('TORMENT READY',W/2,H*.27);g.fillStyle='#fff3d6';g.fillText('TORMENT READY',W/2,H*.27);g.font='bold 13px "Shippori Mincho B1",serif';g.strokeText('聖痕穿天',W/2,H*.27+19);g.fillStyle='#ff6a70';g.fillText('聖痕穿天',W/2,H*.27+19)}g.restore();
+ const ub=$('ult');if(ub){ub.dataset.tm='1';ub.style.setProperty('--tmp',v);ub.classList.toggle('trdy',r);ub.dataset.s=r?'':Math.floor(v*100)+'%';if(r){ub.textContent='TORMENT';ub.style.fontSize='8px'}}}
+{const _u=update;update=function(dt){if(P&&P.hp>0&&state=='play'&&isL()&&K.ul&&!P.ulw&&pcRdy()&&!P.um&&!P.js&&!(P.ucin>0))torStart();
+  if(tL()&&!isL())P.w=LGN.idx; // 発動中は武器を固定
+  const r=_u.apply(this,arguments);const u=tL();if(u){if(P.hp<=0||state!='play'){P.um=null;P.ufin=0;zt=1}else{if(!isL())P.w=LGN.idx;if(u.px!=null){P.x=u.px;P.y=u.py}}}return r};
+ const _m=umTick;umTick=function(dt){const u=tL();if(u){u.age+=dt;u.t-=dt;P.dsh=Math.max(P.dsh||0,.4);P.ufin=1;if(u.t<=0){umEnd();return}try{torTick(u,dt)}catch(e){err('tor',e);umEnd()}return}_m(dt)};
+ const _e2=umEnd;umEnd=function(){const l=!!tL();_e2.apply(this,arguments);if(l){zt=1;P.vy=0;P.y=GY;P.dsh=Math.min(P.dsh||0,.35);reset()}};
+ const _s=start;start=function(){PCT=-9;const r=_s.apply(this,arguments);if(P)P.lgPc=0;return r};
+ const _b=startBreak;startBreak=function(){const r=_b.apply(this,arguments);pcAdd(TOR.gain.brk);return r};
+ const _t=tcamTick;tcamTick=function(dt){_t.apply(this,arguments);const u=tL();if(u&&state=='play'&&u.age<TOR.det+.5){const k=Math.min(1,dt*(u.age>TOR.fire?11:6)),ld=u.age<TOR.fire?210:-Math.min(230,u.L-u.d);TCAM.lead+=(u.f*ld-TCAM.lead)*k;if(TCAM.z>TOR.z)TCAM.z+=(TOR.z-TCAM.z)*k}};
+ const _a=aura;aura=function(){const u=P&&tL();if(u){try{torBack(u)}catch(e){err('torb',e)}}return _a.apply(this,arguments)};
+ const _d=drawUX;drawUX=function(){_d.apply(this,arguments);const u=P&&tL();if(u){try{torFront(u)}catch(e){err('torf',e)}}};
+ const _o=umOverlay;umOverlay=function(){const u=tL();if(u){try{torOv(u)}catch(e){err('toro',e)}return}_o()};
+ const _g=gvOverlay;gvOverlay=function(){_g.apply(this,arguments);try{if(P)pcHud()}catch(e){err('pc',e)}}}
 }catch(err){console.error('v99',err)}})();
 
 // ===== v101: FREE PLAY MENU リモデル（全ボス選択・武器切替・武器解放）＋ DEVELOPER MODE に ∅ -PARTS と武器解放 =====
@@ -18841,14 +18971,88 @@ window.EM119=function(id,c){const k='e19'+(emN++),W1='#fff',pt=(r,a,x,y)=>((x==n
 Object.assign(CFG,{VX,MD,PO,MV,BAG,hz,hzIn,threat,setG:x=>{G=x||g},boss:bossOf,atk:(k,o)=>{const e=bossOf();stopAtk(e,1);VX.hz=[];return begin(e,k,o)},ph:p=>{const e=bossOf();stopAtk(e,1);e.g19.tr=null;e.ph2=p;e.hp=Math.min(e.hp,e.mhp*[1,.66,.33][p-1]);if(p>1)rageStart(e)},stop:()=>{const e=bossOf();stopAtk(e,1);VX.hz=[]}});
 })();
 
+// ===== v120: SYSTEM DOWN（負けた画面）リモデル ＋ 画面の揺れの設定 =====
+// ・ボスの残りHP（％）と、前回・自己ベストとの差を出す。「あと少しだった」が分かり、すぐ再挑戦できるようにする。武器の変更へも直接行ける。
+// ・記録は SAVE.tries（{ 'ボスid:難易度' または 'ステージid': {n:回数, b:最小の残り, l:前回の残り} }。追加のみで、セーブの形式は変更なし）。勝つとその欄は消える。
+// ・EX OPERATIONS は専用の結果画面があるので対象外。FREE PLAY は記録せず、表示だけ。
+// ・揺れの設定は localStorage 'cyberalpha_shake'（1／0.4／0）。draw の間だけ shake・SHY を小さくし、描き終わったら元に戻す（ゲームの計算には影響しない）。
+(function(){try{
+const xs=(f,t)=>{try{return f()}catch(e){console.error('v120 '+(t||''),e)}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=r=>r<=0?0:Math.max(1,Math.min(100,Math.ceil(r*100-1e-6)));
+const ex=()=>!!(window.CA_EX&&window.CA_EX.mode);
+const keyOf=()=>MYTH?(GODS[MI]?GODS[MI].id+':'+DIFF:null):(S&&S.id);
+// 残りの割合。SERAPHIM・TIAMAT は3本のHPを合計で数える（今の1本は e.mhp、e.php は3本の一覧）
+function remain(e){if(!e||!(e.mhp>0))return null;let h=Math.max(0,e.hp),m=e.mhp;
+ if((e.tz||e.sz)&&e.php){const i=Math.max(0,e.php.indexOf(e.mhp));h+=e.php.slice(i+1).reduce((a,b)=>a+b,0);m=e.php.reduce((a,b)=>a+b,0)}return Math.min(1,h/m)}
+function snap(){const boss=BOSS&&!BOSS.dead&&(MYTH||sph=='boss')?BOSS:null,v={rem:remain(boss),t:0,prev:null,n:0};
+ const br=window.CA_BR&&window.CA_BR();v.t=br?br.t:0;
+ if(MYTH){const d=GODS[MI];v.nm=d.nm;v.sub=d.ep&&/[ぁ-んァ-ヶ一-龠]/.test(d.ep)?d.ep:(d.tw||'');v.col=d.col||'#ff2a4a';v.mode='MYTH BREAKER // '+['NORMAL','HARD','RAGE'][DIFF]}
+ else{v.nm=boss?(S&&S.bn)||'BOSS':FP?'FREE PLAY':S.name;v.sub=boss&&!FP?'《'+S.name+'》':'';v.col='#ff2a4a';v.mode=FP?'FREE PLAY':'STAGE '+S.id;
+  if(!boss&&!FP&&sph=='wave')v.wave=[Math.min(kills,S.goal),S.goal]}
+ const k=keyOf();if(!FP&&k&&v.rem!=null){if(!SAVE.tries||typeof SAVE.tries!='object'||Array.isArray(SAVE.tries))SAVE.tries={};
+  const o=SAVE.tries[k];v.prev=o?{b:o.b,l:o.l}:null;const p=pct(v.rem);SAVE.tries[k]={n:(o&&o.n||0)+1,b:o?Math.min(o.b,p):p,l:p};v.n=SAVE.tries[k].n;svSave('TRIES')}
+ return v}
+const fmt=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function html(v){let mid='',line='';
+ if(v.rem!=null){const p=pct(v.rem),b=v.prev&&v.prev.b;
+  line=v.prev&&p<b?`自己ベスト更新　前より ${b-p}% 多く削った`:v.prev?(p==b?'自己ベストと同じところまで届いた':`自己ベストは 残り ${b}%`):p<=50?'半分以上は削った':'最初の記録';
+  if(p<=10)line='あと少しだった　'+(v.prev&&p>=b?`自己ベストは 残り ${b}%`:v.prev?'自己ベスト更新':'');
+  mid=`<div class="r"><span>残りHP</span><b>${p}<i>%</i></b></div><div class="g"><u style="width:${p}%"></u>${v.prev?`<s style="left:${b}%"></s>`:''}</div><div class="m${v.prev&&p<b||p<=10?' up':''}">${line}</div>`}
+ else if(v.wave)mid=`<div class="r"><span>撃破数</span><b>${v.wave[0]}<i> / ${v.wave[1]}</i></b></div><div class="g w"><u style="width:${100*v.wave[0]/v.wave[1]}%"></u></div>`;
+ const st=[v.n>1?[v.n+' 回目','挑戦']:null,[fmt(v.t),'時間'],[score,'SCORE'],[WP[P.w].n,'武器']].filter(Boolean);
+ return `<div class="sd" style="--c:${esc(v.col)}"><div class="a"><div class="k">SYSTEM DOWN</div><div class="q">${esc(v.mode)}</div><h2>${esc(v.nm)}</h2><div class="j">${esc(v.sub)}</div>${mid}<div class="z">${st.map(x=>`<div><span>${esc(x[1])}</span>${esc(x[0])}</div>`).join('')}</div></div>
+ <div class="b"><button id="b3" class="p">RETRY</button><button id="sdW">武器を変える</button><button id="b4">${MYTH?'ボス選択へ':FP?'タイトルへ':'ステージ選択へ'}</button></div></div>`}
+const css=document.createElement('style');css.id='v120css';css.textContent=`
+#menu.sd120 #msg,#menu.sd120 h1{display:none!important}
+.sd{position:absolute;inset:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7cqw;padding:46px calc(24px + var(--sr,0px)) 24px 24px;text-align:left;color:#fff;font-family:"Chakra Petch",sans-serif;background:linear-gradient(90deg,rgba(4,2,10,.72),rgba(4,2,10,.3))}
+.sd .a{flex:0 1 400px;min-width:0;animation:sdI .28s ease-out both}.sd .k{font-size:clamp(26px,8.5cqh,40px);line-height:1;font-weight:700;color:#ff3a5a}
+.sd .q{margin-top:8px;font-size:12px;font-weight:600;color:#b9c3e0}.sd h2{margin:2px 0 0;font-size:clamp(20px,6.4cqh,30px);line-height:1.15;font-weight:700;color:#fff}
+.sd .j{font:500 13px/1.5 "Shippori Mincho B1",serif;color:#cfd6ea}
+.sd .r{display:flex;align-items:baseline;justify-content:space-between;margin-top:8px;font:600 13px sans-serif;color:#cfd6ea}.sd .r b{font:700 clamp(28px,9.5cqh,44px)/1 "Chakra Petch",sans-serif;color:#fff;font-variant-numeric:tabular-nums}.sd .r i{font-style:normal;font-size:.5em}
+.sd .g{position:relative;height:10px;margin-top:6px;background:rgba(255,255,255,.16)}.sd .g u{position:absolute;left:0;top:0;bottom:0;background:var(--c);transform-origin:0 50%;animation:sdB .5s .12s ease-out both}.sd .g.w u{background:#19e0ff}
+.sd .g s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#fff}
+.sd .m{margin-top:7px;font:600 13px/1.4 sans-serif;color:#cfd6ea}.sd .m.up{color:#ffd24a}
+.sd .z{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14px;font-weight:600}.sd .z span{display:block;font:500 11px sans-serif;color:#9aa6c8}
+.sd .b{flex:0 0 200px;display:flex;flex-direction:column;gap:10px}
+.sd .b button{min-height:48px;padding:0 16px;text-align:left;font:700 15px "Chakra Petch",sans-serif;color:#fff;background:#12101c;border:1px solid rgba(255,255,255,.38);cursor:pointer}
+.sd .b button.p{min-height:60px;font-size:22px;background:#19e0ff;border-color:#19e0ff;color:#04060c}.sd.lk .b{pointer-events:none}
+.sd .b button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@keyframes sdI{from{opacity:0;transform:translateX(-14px)}}@keyframes sdB{from{transform:scaleX(0)}}
+@container (max-aspect-ratio:1/1){.sd{flex-direction:column;align-items:stretch;gap:24px}.sd .a,.sd .b{flex:none}.sd .k{font-size:34px}.sd h2{font-size:26px}.sd .r b{font-size:40px}}
+@media (prefers-reduced-motion:reduce){.sd .a,.sd .g u{animation:none}}`;document.head.appendChild(css);
+let at=0;
+const _sc=scr;scr=function(n){let v=null;if(n=='over'&&!ex()&&P)v=xs(snap,'snap');
+ const r=_sc.apply(this,arguments);
+ xs(()=>{menu.classList.toggle('sd120',!!v);if(!v)return;mscr.innerHTML=html(v);wireScr();at=performance.now();
+  const d=mscr.querySelector('.sd');d.classList.add('lk');setTimeout(()=>d.classList.remove('lk'),420); // 倒れた瞬間の連打で押してしまわないように
+  mscr.querySelector('#sdW').onclick=()=>scr('weapon')},'over');return r};
+addEventListener('keydown',e=>{if(scrN!='over'||state!='over'||!mscr.querySelector('.sd')||e.repeat||e.metaKey||e.ctrlKey||performance.now()-at<420)return;
+ const s=$('sndP');if(s&&s.style.display=='flex')return;
+ if(e.key=='r'||e.key=='R'||(e.key=='Enter'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.sd')))){e.preventDefault();e.stopImmediatePropagation();mscr.querySelector('#b3').click()}},true);
+const _bd=bossDown;bossDown=function(){xs(()=>{const k=keyOf();if(!FP&&!ex()&&k&&SAVE.tries)delete SAVE.tries[k]},'clear');return _bd.apply(this,arguments)};
+
+// ---- 画面の揺れ ----
+const KEY='cyberalpha_shake';let amt=1;try{const v=parseFloat(localStorage.getItem(KEY));if(v===0||v===.4)amt=v}catch(e){}
+const _dr=draw;draw=function(){if(amt==1)return _dr.apply(this,arguments);const a=shake,b=SHY,a2=a*amt,b2=b*amt;shake=a2;SHY=b2;
+ try{return _dr.apply(this,arguments)}finally{if(shake===a2)shake=a;if(SHY===b2)SHY=b}};
+xs(()=>{const q=document.querySelector('#bgxS .r');if(!q)return;const d=document.createElement('div');d.className='r';d.id='shk120';
+ d.innerHTML='<span>画面の揺れ</span>'+[[1,'標準'],[.4,'弱め'],[0,'なし']].map(x=>`<button data-k="${x[0]}">${x[1]}</button>`).join('');q.parentNode.insertBefore(d,q);
+ const sy=()=>d.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.k==amt));sy();
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();amt=+b.dataset.k;try{localStorage.setItem(KEY,String(amt))}catch(x){}sy()})},'set');
+window.SD120={remain,snap,get shake(){return amt}};
+}catch(err){console.error('v120',err)}})();
+
 // ===== v114: アップデート情報（お知らせ）＋ ホーム画面の NEWS ボタン =====
 // ・更新後にはじめてホーム画面を開いたとき、自動で1回だけ表示する。いつでも右上の NEWS から見返せる。未読があるとボタンに NEW が付く。
 // ・ゲームを更新したら：NEWS の先頭に { id:番号, d:'日付', t:'見出し', b:['変わったこと', …] } を足し、NEWS_VER をその番号にする。
 //   遊ぶ人に知らせる必要のない改修は、NEWS に足さず NEWS_VER だけ上げる（tools/publish.sh が、目次の最新番号と NEWS_VER のずれを止める）。
 // ・読んだ番号は localStorage 'cyberalpha_news'（通常セーブとは別。セーブの形式は変更なし）。はじめて遊ぶ人には自動で出さない。
 (function(){try{
-const NEWS_VER=119;
+const NEWS_VER=121;
 const NEWS=[
+ {id:121,d:'2026.12.25',t:'LONGINATE に TORMENT「聖痕穿天」',b:['溜めた突きなどを当てると「貫徹」ゲージが溜まり、100%で ULT ボタンが TORMENT に変わります','五つの環を貫いて敵を突き抜け、槍を納めた瞬間に炸裂します']},
+ {id:120,d:'2026.12.25',t:'負けた画面を作り直し',b:['ボスの残りHPと、自己ベストとの差が分かるようになりました','その場で武器を変えて再挑戦できます','設定（⚙）に「画面の揺れ」を追加。標準・弱め・なしから選べます']},
  {id:119,d:'2026.12.24',t:'機械神 6体を全面リモデル',b:['RA・SUSANOO・ZEUS・ODIN・SHIVA・ANUBIS の姿、登場、撃破の演出を作り直しました','攻撃も一新。それぞれ5種類の技と、専用の大技を使います。以前より手強くなりました','PANTHEON の紋章を8体とも描き直しました']},
  {id:118,d:'2026.12.24',t:'新ボス「DATARACE」',b:['MYTH BREAKER の UNTERMINATED に3体目が登場','走る列車の屋根で、二頭の獣と競い合う高速戦です。橙は行く先を、紫は少し前にいた場所を狙います','専用BGM「FIRST WRITER」「PHOTO FINISH」を追加']},
  {id:116,d:'2026.12.24',t:'新ボス「OVERFLOW」',b:['MYTH BREAKER の UNTERMINATED に2体目が登場','こぼれた雫を放っておくと、容量があふれて大波が来ます。どんどん倒してください','専用BGM「0xFF」「WRAPAROUND」を追加']},
